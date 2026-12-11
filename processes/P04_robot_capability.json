@@ -1,0 +1,13 @@
+{
+  "process_id": "P04",
+  "process_name": "robot-capability",
+  "version": "1.0.0",
+  "executable": "capability_service_cpp",
+  "dependencies": ["P09"],
+  "startup_policy": "early",
+  "shutdown_policy": "revoke_leases_then_stop",
+  "restart_policy": "on_failure",
+  "health_check": { "url": "http://127.0.0.1:8077/v1/health", "interval_sec": 5 },
+  "failure_policy": { "mark_providers_offline": true },
+  "deployment_target": "rk3588_edge"
+}

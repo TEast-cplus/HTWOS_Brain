@@ -1,0 +1,15 @@
+---
+description: hantewin C/C++ 注释与文件头
+globs: **/*.{c,cpp,h,hpp,cc,cxx,hxx}
+alwaysApply: false
+---
+
+# 注释规范
+
+- 作者：`HTW_<Initials>`；日期：`yyyy-MM-dd`。
+- 新建 `.h`/`.cpp` 必填文件头：`@file`、`@brief`、`@author`、`@date`、`@version`、版权与修改表。
+- 新公共类型/类：Doxygen 块注释（`@brief`、`@date`、`@author`）。
+- 重要变量：行尾 `// 日期, 作者, 说明`。
+- 算法说明：`/** ... */` 置于代码上方。
+
+不要删除既有 modify history 表中的历史行。

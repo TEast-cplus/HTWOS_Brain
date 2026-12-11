@@ -1,0 +1,13 @@
+{
+  "process_id": "P03",
+  "process_name": "robot-skill-runtime",
+  "version": "1.0.0",
+  "executable": "skill_service",
+  "dependencies": ["P04", "P05", "P08"],
+  "startup_policy": "after_capability_registry",
+  "shutdown_policy": "cancel_running_instances",
+  "restart_policy": "on_failure",
+  "health_check": { "url": "http://127.0.0.1:8301/v1/health", "interval_sec": 5 },
+  "failure_policy": { "isolate_skill_instances": true },
+  "deployment_target": "rk3588_edge"
+}

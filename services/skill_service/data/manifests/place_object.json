@@ -1,0 +1,60 @@
+{
+  "skill_name": "place_object",
+  "contract_version": "1.0.0",
+  "implementation_version": "0.1.0",
+  "display_name": "放置物体",
+  "description": "将已持握物体放置到目标位姿/区域，编排 plan_place、轨迹与夹爪释放",
+  "input_schema": {
+    "type": "object",
+    "required": ["object_ref", "place_frame"],
+    "properties": {
+      "object_ref": { "type": "string" },
+      "place_frame": { "type": "string", "enum": ["map", "tool0", "surface_frame"] },
+      "location_hint": { "type": "string" },
+      "release_force_n": { "type": "number", "minimum": 0, "maximum": 40, "default": 10 }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["placed"],
+    "properties": {
+      "placed": { "type": "boolean" }
+    }
+  },
+  "preconditions": [
+    { "id": "object_in_gripper", "optional": true, "default_ok": true },
+    { "id": "arm_available", "optional": false, "default_ok": true }
+  ],
+  "postconditions": [
+    { "id": "object_released", "optional": false }
+  ],
+  "required_capabilities": [
+    { "capability_id": "vision.object_detection", "min_contract_version": "1.0.0", "optional": true },
+    { "capability_id": "manipulation.plan_place", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "motion.execute_trajectory", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "gripper.set", "min_contract_version": "1.0.0", "optional": false }
+  ],
+  "body_compatibility": { "body_ids": ["wheely-compact-02", "robot-001", "BenD15-1"] },
+  "execution": {
+    "strategies": [
+      { "name": "traditional_place", "priority": 10, "requires": {}, "fallback": null }
+    ]
+  },
+  "timeouts": { "prepare_ms": 1500, "execute_ms": 20000, "verify_ms": 1500, "teardown_ms": 1000 },
+  "cancellation": { "supported": true, "mode": "after_chunk", "stop_action": "hold_pose" },
+  "retry_policy": { "max_retry": 2, "backoff_ms": 300, "retryable_codes": ["E-SKILL-0503", "E-SKILL-0504"] },
+  "recovery": [
+    { "step": "L1", "action": "retry_current_chunk" },
+    { "step": "L2", "action": "re_observe_and_recompute_place" },
+    { "step": "L3", "action": "escalate_to_agent" }
+  ],
+  "resource_profile": { "npu_reserved": "shared", "exclusive_devices": ["arm", "gripper"], "cpu_affinity": "fast" },
+  "permissions": ["manipulation.execute", "arm.lease"],
+  "safety_impact": { "motion_class": "base_and_arm", "risk_level": "medium", "requires_arm": true },
+  "observability": { "metrics": ["skill.place.success_rate"], "events": ["skill.recovered"] },
+  "test_hooks": {
+    "progress_ticks": 3,
+    "mock_capabilities": ["gripper.set"],
+    "force_postcondition_fail": false
+  }
+}

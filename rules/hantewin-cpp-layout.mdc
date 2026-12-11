@@ -1,0 +1,16 @@
+---
+description: hantewin C/C++ 排版与编码要求
+globs: **/*.{c,cpp,h,hpp,cc,cxx,hxx}
+alwaysApply: false
+---
+
+# 排版与编码
+
+- 4 空格、无 TAB；行宽 78；指针靠近类型 `int* p`。
+- 控制语句 `{` 同行；函数体 `{` 单独一行（Allman）。
+- include 顺序：C → C++ STL → 第三方 → 本项目；guard：`<Project>_<File>_H`。
+- 比较时常量/枚举在左：`if (0 == ret)`。
+- 变量必须显式初始化；头文件禁止带初始化的全局变量。
+- 魔数用具名常量；复杂表达式加括号。
+
+优先运行 `scripts/format.ps1` / `clang-format` 使排版与仓库一致。

@@ -1,0 +1,65 @@
+{
+  "skill_name": "recognize_target",
+  "contract_version": "1.0.0",
+  "implementation_version": "0.1.0",
+  "display_name": "识别目标",
+  "description": "结合相机与 VLM/检测能力识别用户指定目标，为导航与抓取提供 object_ref（VLA/VLM 外部模型调用预留，默认成功）",
+  "input_schema": {
+    "type": "object",
+    "required": ["camera_id", "target_label"],
+    "properties": {
+      "camera_id": { "type": "string" },
+      "target_label": { "type": "string" },
+      "use_vlm": { "type": "boolean", "default": true },
+      "use_vla_hint": { "type": "boolean", "default": false }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["object_ref", "confidence"],
+    "properties": {
+      "object_ref": { "type": "string" },
+      "confidence": { "type": "number" }
+    }
+  },
+  "preconditions": [
+    { "id": "camera_online", "optional": false, "default_ok": true }
+  ],
+  "postconditions": [
+    { "id": "target_identified", "optional": false }
+  ],
+  "required_capabilities": [
+    { "capability_id": "camera.capture", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "vision.target_recognition", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "cognition.vlm_infer", "min_contract_version": "1.0.0", "optional": true },
+    { "capability_id": "policy.vla_infer", "min_contract_version": "1.0.0", "optional": true }
+  ],
+  "body_compatibility": { "body_ids": ["wheely-compact-02", "robot-001", "BenD15-1"] },
+  "execution": {
+    "strategies": [
+      {
+        "name": "vlm_then_detector",
+        "priority": 10,
+        "requires": { "capability": "cognition.vlm_infer" },
+        "fallback": "detector_only"
+      },
+      { "name": "detector_only", "priority": 20, "requires": {}, "fallback": null }
+    ]
+  },
+  "timeouts": { "prepare_ms": 800, "execute_ms": 8000, "verify_ms": 500, "teardown_ms": 300 },
+  "cancellation": { "supported": true, "mode": "immediate", "stop_action": "stop_capture" },
+  "retry_policy": { "max_retry": 2, "backoff_ms": 250, "retryable_codes": ["E-SKILL-0503"] },
+  "recovery": [
+    { "step": "L1", "action": "retry_current_chunk" },
+    { "step": "L2", "action": "re_observe_and_recompute_grasp" },
+    { "step": "L4", "action": "escalate_to_agent" }
+  ],
+  "resource_profile": { "npu_reserved": "shared", "exclusive_devices": [], "cpu_affinity": "fast" },
+  "permissions": ["vision.execute", "sensor.read", "model.vla"],
+  "safety_impact": { "motion_class": "none", "risk_level": "low", "requires_arm": false },
+  "observability": { "metrics": ["skill.recognize.latency_ms"], "events": ["skill.completed"] },
+  "test_hooks": {
+    "progress_ticks": 2,
+    "mock_capabilities": ["camera.capture", "vision.target_recognition"]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "constraints": {
+    "allow_cloud": false,
+    "deadline_ms": 120000,
+    "max_retry": 1,
+    "safety_profile": "normal"
+  },
+  "created_at": {
+    "monotonic_ns": 166447280333555,
+    "quality": "FreeRun",
+    "utc_ns": 1796954013869902772
+  },
+  "failure": null,
+  "goal": "把这个水杯放到厨房去",
+  "input": {
+    "content": "把这个水杯放到厨房去",
+    "locale": "zh-CN",
+    "type": "text"
+  },
+  "links": {
+    "cancel": "/v1/tasks/t-261211-177e84/cancel",
+    "events": "/v1/tasks/t-261211-177e84/events",
+    "pause": "/v1/tasks/t-261211-177e84/pause",
+    "status": "/v1/tasks/t-261211-177e84"
+  },
+  "plan_version": 1,
+  "recovering": false,
+  "robot_id": "robot-001",
+  "source": {
+    "application": "CLOUD_UI",
+    "auth_scope": [
+      "app.task.create"
+    ],
+    "channel": "cloud_console",
+    "user_id": "cloud-user"
+  },
+  "state": "SUCCEEDED",
+  "step_outcomes": [
+    {
+      "skill_id": "place_object",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    }
+  ],
+  "steps": [
+    {
+      "dependencies": [],
+      "skill_id": "place_object",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    }
+  ],
+  "task_id": "t-261211-177e84",
+  "trace_id": "cloud-1796954014505",
+  "updated_at": {
+    "monotonic_ns": 166451039632183,
+    "quality": "FreeRun",
+    "utc_ns": 1796954017629201385
+  }
+}

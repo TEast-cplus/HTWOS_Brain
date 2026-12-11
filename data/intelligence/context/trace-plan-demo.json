@@ -1,0 +1,92 @@
+{
+  "constraints": {},
+  "initialized_at_utc_ms": 1796804132782,
+  "input": {
+    "content": "导航到桌子边并抓取杯子",
+    "type": "text"
+  },
+  "memory": {
+    "default_constraints": {
+      "note": "厨房区域需 conservative 接近动态障碍",
+      "safety_profile": "normal"
+    },
+    "entries": [
+      {
+        "id": "mem-kitchen-nav",
+        "keywords": "厨房 导航 nav kitchen",
+        "prefer_skills": [
+          "observe_scene",
+          "navigate_to"
+        ],
+        "summary": "从客厅到厨房常用路径经走廊左侧，避免餐桌障碍。"
+      },
+      {
+        "id": "mem-grasp-cup",
+        "keywords": "抓取 杯子 grasp 桌",
+        "prefer_skills": [
+          "observe_scene",
+          "grasp_object"
+        ],
+        "summary": "抓取杯子前先 observe_scene 确认桌面物体。"
+      }
+    ],
+    "matched": 2,
+    "robot_id": "robot-001"
+  },
+  "plan_saved_at_utc_ms": 1796804132785,
+  "robot_id": "robot-001",
+  "task_graph": {
+    "graph_id": "tg-trace-plan-demo-1",
+    "graph_revision": 1,
+    "nodes": [
+      {
+        "depends_on_node_ids": [],
+        "node_id": "s_observe",
+        "skill_id": "observe_scene",
+        "type": "SKILL"
+      },
+      {
+        "depends_on_node_ids": [
+          "s_observe"
+        ],
+        "node_id": "s_navigate",
+        "skill_id": "navigate_to",
+        "type": "SKILL"
+      },
+      {
+        "depends_on_node_ids": [
+          "s_navigate"
+        ],
+        "node_id": "s_grasp",
+        "skill_id": "grasp_object",
+        "type": "SKILL"
+      }
+    ],
+    "planner_version": "intelligence-plan@1.0.0",
+    "rationale": "goal=\"导航到桌子边并抓取杯子\"; nav=1; grasp=1; intent_model=0",
+    "steps": [
+      {
+        "dependencies": [],
+        "skill_id": "observe_scene",
+        "step_id": "s_observe"
+      },
+      {
+        "dependencies": [
+          "s_observe"
+        ],
+        "skill_id": "navigate_to",
+        "step_id": "s_navigate"
+      },
+      {
+        "dependencies": [
+          "s_navigate"
+        ],
+        "skill_id": "grasp_object",
+        "step_id": "s_grasp"
+      }
+    ],
+    "task_id": "trace-plan-demo"
+  },
+  "task_id": "trace-plan-demo",
+  "trace_id": "trace-plan-demo"
+}

@@ -1,0 +1,13 @@
+{
+  "process_id": "P02",
+  "process_name": "robot-intelligence",
+  "version": "1.0.0",
+  "executable": "intelligence_service_cpp",
+  "dependencies": ["P01", "P03", "P05"],
+  "startup_policy": "lazy",
+  "shutdown_policy": "graceful",
+  "restart_policy": "on_failure",
+  "health_check": { "url": "http://127.0.0.1:8091/v1/health", "interval_sec": 10 },
+  "failure_policy": { "degrade_to_rule_based": true },
+  "deployment_target": "rk3588_edge"
+}

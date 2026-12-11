@@ -1,0 +1,54 @@
+{
+  "body_id": "wheely-compact-02",
+  "kinematics": {
+    "type": "wheeled_differential",
+    "max_speed_mps": 1.2,
+    "max_accel_mps2": 1.0,
+    "footprint_m": [0.62, 0.52],
+    "has_arm": true
+  },
+  "actuators": [
+    { "id": "base", "class": "differential_base" },
+    {
+      "id": "arm_6dof",
+      "class": "arm",
+      "joint_limits": [[-170, 170]]
+    },
+    { "id": "gripper", "class": "gripper", "max_force_n": 60 }
+  ],
+  "sensors": [
+    { "id": "rgb_front", "class": "camera", "fps": 30 },
+    { "id": "depth_front", "class": "depth_camera", "fps": 15 },
+    { "id": "lidar_2d", "class": "lidar", "range_m": 12 },
+    { "id": "imu", "class": "imu", "rate_hz": 200 },
+    { "id": "e_stop", "class": "digital_input", "safety": true }
+  ],
+  "frames": [
+    "map",
+    "odom",
+    "base_link",
+    "imu_link",
+    "lidar_link",
+    "camera_optical_frame",
+    "arm_base_link",
+    "tool0",
+    "gripper_frame"
+  ],
+  "compute": [
+    { "soc": "rk3588", "role": "hub", "npu_tops_int8": 6 },
+    { "soc": "rdk_s600", "role": "perception", "npu_tops_int8": 560 },
+    { "mcu": "safety", "role": "system0", "control_hz": 1000 }
+  ],
+  "safety": {
+    "profiles_supported": ["normal", "conservative", "industrial", "maintenance"],
+    "hardware_e_stop": true,
+    "protective_stop_pl_target": "PL d",
+    "collaborative_speed_limit": { "normal": 1.2, "conservative": 0.5 }
+  },
+  "contract_min": {
+    "task": "1.0.0",
+    "skill": "1.0.0",
+    "capability": "1.0.0",
+    "action": "1.0.0"
+  }
+}

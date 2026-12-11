@@ -1,0 +1,53 @@
+{
+  "skill_name": "observe_scene",
+  "contract_version": "1.0.0",
+  "implementation_version": "0.1.0",
+  "display_name": "场景观察",
+  "description": "采集并理解当前相机场景，输出结构化场景描述",
+  "input_schema": {
+    "type": "object",
+    "required": ["camera_id"],
+    "properties": {
+      "camera_id": { "type": "string" },
+      "include_depth": { "type": "boolean", "default": false }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["scene_summary"],
+    "properties": {
+      "scene_summary": { "type": "string" }
+    }
+  },
+  "preconditions": [
+    { "id": "camera_online", "optional": false, "default_ok": true }
+  ],
+  "postconditions": [
+    { "id": "scene_captured", "optional": false }
+  ],
+  "required_capabilities": [
+    { "capability_id": "camera.capture", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "vision.scene_understanding", "min_contract_version": "1.0.0", "optional": false }
+  ],
+  "body_compatibility": { "body_ids": ["wheely-compact-02", "robot-001", "BenD15-1"] },
+  "execution": {
+    "strategies": [
+      { "name": "default_observe", "priority": 10, "requires": {}, "fallback": null }
+    ]
+  },
+  "timeouts": { "prepare_ms": 500, "execute_ms": 5000, "verify_ms": 500, "teardown_ms": 300 },
+  "cancellation": { "supported": true, "mode": "immediate", "stop_action": "stop_capture" },
+  "retry_policy": { "max_retry": 2, "backoff_ms": 200, "retryable_codes": ["E-SKILL-0503"] },
+  "recovery": [
+    { "step": "L1", "action": "retry_current_chunk" },
+    { "step": "L4", "action": "escalate_to_agent" }
+  ],
+  "resource_profile": { "npu_reserved": "shared", "exclusive_devices": [], "cpu_affinity": "fast" },
+  "permissions": ["vision.execute", "sensor.read"],
+  "safety_impact": { "motion_class": "none", "risk_level": "low", "requires_arm": false },
+  "observability": { "metrics": ["skill.observe.latency_ms"], "events": ["skill.completed"] },
+  "test_hooks": {
+    "progress_ticks": 2,
+    "mock_capabilities": ["camera.capture"]
+  }
+}

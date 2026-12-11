@@ -1,0 +1,16 @@
+{
+  "process_id": "P08",
+  "process_name": "robot-control",
+  "version": "1.0.0",
+  "executable": "control_service_cpp",
+  "dependencies": ["P06", "P09"],
+  "startup_policy": "actuator_safe_state_first",
+  "shutdown_policy": "no_unconditional_auto_restart",
+  "restart_policy": "manual_after_safety_ack",
+  "health_check": { "url": "http://127.0.0.1:8095/v1/health", "interval_sec": 2 },
+  "failure_policy": {
+    "note": "PROC-010: 重启前执行器须受控；不得无条件自动重启",
+    "estop_on_crash": true
+  },
+  "deployment_target": "rk3588_mcu_link"
+}

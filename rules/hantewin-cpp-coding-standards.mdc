@@ -1,0 +1,186 @@
+---
+description: hantewin C/C++ 命名、排版、编码与注释规范；编写或修改 .c/.cpp/.h/.hpp 代码时必须遵循。
+globs: **/*.{c,cpp,h,hpp,cc,cxx,hxx}
+alwaysApply: false
+---
+
+# hantewin C/C++ 编程规范
+
+编写、修改或评审 C/C++ 代码时，必须完整遵守下列规则。新增文件需带齐文件头注释；新增公共类型/类需带 Doxygen 块注释。
+
+## 命名规则
+
+### 变量（含局部变量、形参、结构体成员）
+
+- 全部小写，单词用下划线 `_` 分隔。
+- 静态变量前缀 `s_`；文件/模块内全局变量前缀 `g_`。
+- 禁止无意义命名（`a`、`b`、`x`、`y`），循环计数器等除外。
+
+```cpp
+void funTest(int set_value) {
+    int temp_value = 0;
+    int host_path = 0;
+    static int s_static_val = 0;
+}
+```
+
+### 结构体 / 枚举 / 联合体
+
+| 类型 | 命名 | 成员 |
+|------|------|------|
+| 结构体 typedef | 驼峰首字母大写 + 后缀 `_T`，如 `CAMERAINFO_T` | 同变量规则（小写 + 下划线） |
+| 枚举 typedef | 全大写 + 后缀 `_E`，如 `TEST_E` | 枚举值全大写，下划线分词 |
+| 联合体 typedef | 全大写 + 下划线 + 后缀 `_U`，如 `CAN_U` | 成员小写 + 下划线 |
+
+### 宏
+
+- 全大写，下划线分词。
+- C++ 中优先 `const`、`constexpr`、`inline` 函数，少用宏。
+- 宏表达式整体加括号：`#define ADD(x,y) ((x) + (y))`。
+
+### 类
+
+- 类名：大驼峰，不含下划线，如 `TcpServer`。
+- 公有成员：小写 + 下划线（如 `str_value`）。
+- 私有/保护数据成员：前缀 `m_`（如 `m_port`、`m_host`）。
+
+### 函数与方法
+
+- 小驼峰，函数名不含下划线，如 `sendToFicm`。
+- 形参超过 4 个时，用结构体指针传参。
+- 形参命名遵循变量规则。
+
+### 命名空间
+
+- 大驼峰；按模块命名并可加业务前缀防与类名冲突（如 `TboxServer`）。
+- 公共模块使用 `Hantewin`。
+
+### 源文件与头文件
+
+- 源文件 `.cpp`，头文件 `.h` / `.hpp`，一一对应。
+- 文件名全小写，可用下划线：`my_test_class.h` / `my_test_class.cpp`。
+- 仅本翻译单元用的类型放在 `.cpp`；对外类型放在头文件。
+- 文件内函数顺序：内部函数 → 初始化函数 → 对外接口。
+- 避免全局变量，优先局部变量与参数传递。
+
+## 排版规则
+
+### 头文件保护
+
+- 格式：`#ifndef <ProjectName>_<FileName>_H` / `#define` / `#endif`。
+- 包含顺序：C 库 → C++ 标准库 → 第三方库 → 本项目头文件。
+- 外部/Qt/第三方用 `<>`，本项目用 `""`。
+
+### 缩进与空格
+
+- 不用 TAB；4 空格缩进；嵌套不超过 5 层。
+- 二元运算符、比较/逻辑运算符两侧加空格；逗号后加空格。
+- 控制关键字后加空格：`if (cond)`、`for (...)`。
+- 函数名与 `(` 之间无空格：`void func(int a, int b)`。
+- 指针/引用符号靠近类型：`int* ptr`、`int& ref`。
+- 相关逻辑块、函数之间用空行分隔。
+
+### 单行
+
+- 不超过 78 字符；一行一条语句。
+
+### 花括号
+
+- 控制语句：`关键字` 与 `{` 同一行，`)` 与 `{` 之间留 1 空格。
+- 函数定义：返回类型与函数名一行，`{` 单独一行与函数名对齐。
+
+```cpp
+void functionTest(int temp)
+{
+    if (condition) {
+        doSomething();
+    } else {
+        doSomethingElse();
+    }
+    while (condition) {
+        doSomething();
+    }
+}
+```
+
+### 比较：常量在前
+
+- `==` / `!=` 时常量或枚举在左侧：`if (GPIO_DIRECT_INPUT == s_gpio[i].drct)`。
+
+## 编码要求
+
+- 定义变量时必须显式初始化。
+- 避免魔数；用命名常量、`#define` 或配置表达语义，比较时常量在前：`if (20 == step_count)`。
+- 宏中带参数的表达式必须整体括号化。
+- 不在头文件中定义带初始化的全局变量。
+- 复杂表达式用括号标明优先级。
+
+## 注释规范
+
+### 作者与时间
+
+- 日期：`yyyy-MM-dd`
+- 作者：`HTW_` + 姓名首字母大写（如 `HTW_TJ`）
+
+### 变量（头文件或实现中新增时）
+
+```cpp
+sensor_msgs::LaserScan yifu_scan_; // 2023-01-16, HTW_TJ, 椅夫激光雷达数据
+```
+
+### 结构体 / 枚举 / 联合体
+
+```cpp
+/**
+ * @brief 用于保存配置文件中的相机参数
+ * @date 2023-01-16
+ * @author HTW_TJ
+ */
+typedef struct {
+    std::string camera_name; // 相机名称
+    std::string camera_id;   // 相机 id
+} CAMERAINFO_T;
+```
+
+### typedef / 宏
+
+```cpp
+// 2023-01-16, HTW_TJ, 2 字节字符类型定义
+typedef unsigned short WORD;
+
+#define BUFSIZE (1024 * 4) // 2023-01-16, HTW_TJ, 设置缓存大小
+```
+
+多操作数宏/类型表达式：每个子表达式加括号，如 `(BUFSIZE + 1024)`。
+
+### 类
+
+```cpp
+/**
+ * @class TebLocalPlannerROS
+ * @brief teb 局部路径规划算法
+ * @date 2023-01-16
+ * @author HTW_TJ
+ */
+class TebLocalPlannerROS {
+};
+```
+
+### 文件头（新建 `.h`/`.cpp` 必填）
+
+含 `@file`、`@brief`、`@author`、`@date`、`@version`（`yyyy-MM-dd_vX.X`）、版权行及 modify history 表格。
+
+### 行内与块注释
+
+- 单行说明：`// 作用描述`
+- 多行算法说明用 `/** ... */` 块注释置于代码上方。
+
+## Agent 执行清单
+
+在生成或改动 C/C++ 代码时：
+
+1. 核对命名是否符合上表（类 `m_`、静态 `s_`、全局 `g_`、函数小驼峰无下划线）。
+2. 核对排版（4 空格、花括号风格、常量左置、78 列）。
+3. 新文件补全文件头；新类型/类补 Doxygen；新增重要变量补行尾或块注释。
+4. 不引入头文件全局变量定义；不新增无初始化变量；不新增无括号宏。
+5. 保持与周边文件一致的包含顺序与 include guard 命名（`<Project>_<File>_H`）。

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTWOS 云端任务监控</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">HTWOS</span>
+        <span class="subtitle">云端管理平台 · 任务监控</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="upstream-pill" class="pill pill-muted">探测中…</span>
+        <label class="refresh">
+          <input type="checkbox" id="auto-refresh" checked />
+          自动刷新 (5s)
+        </label>
+        <button type="button" id="btn-refresh" class="btn ripple-host">刷新</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div>
+            <span class="section-overline">Monitor</span>
+            <h2>任务列表</h2>
+          </div>
+          <button type="button" id="btn-clear-list" class="btn btn-ghost btn-sm ripple-host" title="从本页隐藏当前列表项">
+            清空列表
+          </button>
+        </div>
+        <form id="task-submit" class="task-submit">
+          <span class="section-overline">快速下发 · P01</span>
+          <label for="goal-input">任务目标</label>
+          <textarea
+            id="goal-input"
+            rows="3"
+            placeholder="例如：导航到厨房拿水杯"
+          ></textarea>
+          <button type="submit" class="btn btn-block ripple-host" id="btn-submit">提交任务</button>
+          <p id="submit-hint" class="submit-hint" hidden></p>
+        </form>
+        <ul id="task-list" class="task-list"></ul>
+      </aside>
+
+      <main class="main" id="main-panel">
+        <p class="placeholder empty-hero">在左侧输入目标并提交任务，或从列表中选择一条查看详情。</p>
+      </main>
+    </div>
+
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

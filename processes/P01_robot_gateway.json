@@ -1,0 +1,13 @@
+{
+  "process_id": "P01",
+  "process_name": "robot-gateway",
+  "version": "1.0.0",
+  "executable": "gateway_service_cpp",
+  "dependencies": ["P04", "P03", "P09"],
+  "startup_policy": "after_platform_ready",
+  "shutdown_policy": "drain_http_then_stop",
+  "restart_policy": "on_failure_exponential_backoff",
+  "health_check": { "url": "http://127.0.0.1:8080/v1/health", "interval_sec": 5 },
+  "failure_policy": { "max_restarts": 5, "safety_isolated": false },
+  "deployment_target": "rk3588_edge"
+}

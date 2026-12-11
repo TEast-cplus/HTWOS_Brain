@@ -1,0 +1,203 @@
+syntax = "proto3";
+
+package htwos.skill.v1;
+
+option csharp_namespace = "Htwos.Skill.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.skill.v1";
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+message SkillCapabilityRequirement {
+  string capability_id = 1;
+  string version_constraint = 2;
+  bool required = 3;
+  google.protobuf.Struct parameters = 4;
+}
+
+message SkillManifest {
+  string skill_id = 1;
+  string name = 2;
+  string version = 3;
+  string description = 4;
+  string vendor = 5;
+  string input_schema_json = 6;
+  string output_schema_json = 7;
+  repeated SkillCapabilityRequirement capability_requirements = 8;
+  htwos.common.v1.ResourceRequirement resources = 9;
+  repeated string required_permissions = 10;
+  bool supports_pause = 11;
+  bool supports_resume = 12;
+  bool supports_cancel = 13;
+  google.protobuf.Duration default_timeout = 14;
+  htwos.common.v1.DataReference executable_artifact = 15;
+  string artifact_sha256 = 16;
+  string signature_reference = 17;
+  map<string, string> labels = 18;
+  google.protobuf.Timestamp registered_at = 19;
+  string contract_version = 20;
+}
+
+enum SkillState {
+  SKILL_STATE_UNSPECIFIED = 0;
+  SKILL_STATE_CREATED = 1;
+  SKILL_STATE_VALIDATING = 2;
+  SKILL_STATE_QUEUED = 3;
+  SKILL_STATE_STARTING = 4;
+  SKILL_STATE_RUNNING = 5;
+  SKILL_STATE_PAUSED = 6;
+  SKILL_STATE_CANCELLING = 7;
+  SKILL_STATE_SUCCEEDED = 8;
+  SKILL_STATE_FAILED = 9;
+  SKILL_STATE_CANCELLED = 10;
+  SKILL_STATE_TIMED_OUT = 11;
+}
+
+enum SkillEventType {
+  SKILL_EVENT_TYPE_UNSPECIFIED = 0;
+  SKILL_EVENT_TYPE_ACCEPTED = 1;
+  SKILL_EVENT_TYPE_STARTED = 2;
+  SKILL_EVENT_TYPE_PROGRESS = 3;
+  SKILL_EVENT_TYPE_PAUSED = 4;
+  SKILL_EVENT_TYPE_RESUMED = 5;
+  SKILL_EVENT_TYPE_COMPLETED = 6;
+  SKILL_EVENT_TYPE_FAILED = 7;
+  SKILL_EVENT_TYPE_CANCELLED = 8;
+  SKILL_EVENT_TYPE_TIMED_OUT = 9;
+}
+
+message SkillInvocation {
+  htwos.common.v1.RequestContext context = 1;
+  string skill_id = 2;
+  string version_constraint = 3;
+  string task_id = 4;
+  string agent_id = 5;
+  google.protobuf.Struct parameters = 6;
+  google.protobuf.Duration timeout_override = 7;
+  repeated string required_resource_ids = 8;
+  string parent_skill_instance_id = 9;
+}
+
+message SkillExecution {
+  string skill_instance_id = 1;
+  string skill_id = 2;
+  string skill_version = 3;
+  string task_id = 4;
+  string agent_id = 5;
+  SkillState state = 6;
+  double progress = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp started_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp finished_at = 11;
+  uint32 attempt = 12;
+  htwos.common.v1.ErrorDetail last_error = 13;
+  google.protobuf.Struct output = 14;
+  repeated htwos.common.v1.DataReference output_data = 15;
+  string provider_execution_ref = 16;
+}
+
+message SkillResult {
+  bool success = 1;
+  string result_code = 2;
+  string message = 3;
+  google.protobuf.Struct output = 4;
+  repeated htwos.common.v1.DataReference output_data = 5;
+  htwos.common.v1.ErrorDetail error = 6;
+  google.protobuf.Timestamp completed_at = 7;
+}
+
+message RegisterSkillRequest {
+  htwos.common.v1.RequestContext context = 1;
+  SkillManifest manifest = 2;
+}
+
+message GetSkillRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string skill_id = 2;
+  string version = 3;
+}
+
+message GetSkillResponse {
+  SkillManifest manifest = 1;
+}
+
+message ListSkillsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  htwos.common.v1.PageRequest page = 2;
+  string category = 3;
+  repeated string required_capability_ids = 4;
+  string version_constraint = 5;
+  bool only_compatible = 6;
+}
+
+message ListSkillsResponse {
+  repeated SkillManifest skills = 1;
+  htwos.common.v1.PageResponse page = 2;
+}
+
+message ExecuteSkillRequest {
+  SkillInvocation invocation = 1;
+}
+
+message ExecuteSkillResponse {
+  SkillExecution execution = 1;
+  bool deduplicated = 2;
+}
+
+message GetSkillStatusRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string skill_instance_id = 2;
+}
+
+message GetSkillStatusResponse {
+  SkillExecution execution = 1;
+}
+
+message SkillInstanceCommandRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string skill_instance_id = 2;
+  string reason = 3;
+}
+
+message SkillCommandResponse {
+  htwos.common.v1.CommandResponse command = 1;
+  SkillExecution execution = 2;
+}
+
+message WatchSkillEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  string skill_instance_id = 3;
+  uint64 after_sequence = 4;
+}
+
+message SkillEvent {
+  string event_id = 1;
+  string skill_instance_id = 2;
+  string task_id = 3;
+  uint64 sequence = 4;
+  SkillEventType type = 5;
+  SkillState state = 6;
+  double progress = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  SkillResult result = 9;
+}
+
+service SkillService {
+  // Registry/control-plane methods. Runtime execution must use validated local manifests.
+  rpc RegisterSkill(RegisterSkillRequest) returns (htwos.common.v1.CommandResponse);
+  rpc GetSkill(GetSkillRequest) returns (GetSkillResponse);
+  rpc ListSkills(ListSkillsRequest) returns (ListSkillsResponse);
+
+  // Runtime/data-plane methods.
+  rpc ExecuteSkill(ExecuteSkillRequest) returns (ExecuteSkillResponse);
+  rpc GetSkillStatus(GetSkillStatusRequest) returns (GetSkillStatusResponse);
+  rpc CancelSkill(SkillInstanceCommandRequest) returns (SkillCommandResponse);
+  rpc PauseSkill(SkillInstanceCommandRequest) returns (SkillCommandResponse);
+  rpc ResumeSkill(SkillInstanceCommandRequest) returns (SkillCommandResponse);
+  rpc WatchSkillEvents(WatchSkillEventsRequest) returns (stream SkillEvent);
+}

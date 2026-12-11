@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package htwos.events.v1;
+
+option csharp_namespace = "Htwos.Events.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.events.v1";
+
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  ENTITY_TYPE_TASK = 1;
+  ENTITY_TYPE_AGENT = 2;
+  ENTITY_TYPE_BEHAVIOR = 3;
+  ENTITY_TYPE_SKILL = 4;
+  ENTITY_TYPE_CAPABILITY_INVOCATION = 5;
+  ENTITY_TYPE_PROVIDER = 6;
+  ENTITY_TYPE_MODEL = 7;
+  ENTITY_TYPE_INFERENCE_JOB = 8;
+  ENTITY_TYPE_ACTION = 9;
+  ENTITY_TYPE_DEVICE = 10;
+  ENTITY_TYPE_SAFETY = 11;
+}
+
+message EventEnvelope {
+  string event_id = 1;
+  string event_type = 2;
+  string schema_version = 3;
+  EntityType entity_type = 4;
+  string entity_id = 5;
+  string robot_id = 6;
+  string task_id = 7;
+  uint64 sequence = 8;
+  google.protobuf.Timestamp occurred_at = 9;
+  string trace_id = 10;
+  string source_module = 11;
+  google.protobuf.Any payload = 12;
+  map<string, string> attributes = 13;
+}
+
+message PublishEventRequest {
+  htwos.common.v1.RequestContext context = 1;
+  EventEnvelope event = 2;
+}
+
+message SubscribeEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  repeated EntityType entity_types = 2;
+  repeated string event_types = 3;
+  string entity_id = 4;
+  string task_id = 5;
+  uint64 after_sequence = 6;
+}
+
+message PublishEventResponse {
+  bool accepted = 1;
+  string event_id = 2;
+  uint64 sequence = 3;
+}
+
+service EventBusService {
+  rpc PublishEvent(PublishEventRequest) returns (PublishEventResponse);
+  rpc SubscribeEvents(SubscribeEventsRequest) returns (stream EventEnvelope);
+}

@@ -1,0 +1,52 @@
+{
+  "skill_name": "navigate_to",
+  "contract_version": "1.0.0",
+  "implementation_version": "0.1.0",
+  "display_name": "导航到目标",
+  "description": "将底盘导航到地图中的目标位姿",
+  "input_schema": {
+    "type": "object",
+    "required": ["goal_pose", "map_id"],
+    "properties": {
+      "goal_pose": { "type": "object" },
+      "map_id": { "type": "string" },
+      "tolerance_m": { "type": "number", "minimum": 0.05, "maximum": 1.0, "default": 0.15 }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["arrived"],
+    "properties": {
+      "arrived": { "type": "boolean" }
+    }
+  },
+  "preconditions": [
+    { "id": "localization_ready", "optional": false, "default_ok": true }
+  ],
+  "postconditions": [
+    { "id": "arrived", "optional": false }
+  ],
+  "required_capabilities": [
+    { "capability_id": "navigation.goto", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "localization.get_pose", "min_contract_version": "1.0.0", "optional": false }
+  ],
+  "body_compatibility": { "body_ids": ["wheely-compact-02", "robot-001", "BenD15-1"] },
+  "execution": {
+    "strategies": [
+      { "name": "nav2_default", "priority": 10, "requires": {}, "fallback": null }
+    ]
+  },
+  "timeouts": { "prepare_ms": 1000, "execute_ms": 60000, "verify_ms": 1000, "teardown_ms": 500 },
+  "cancellation": { "supported": true, "mode": "after_chunk", "stop_action": "decel_stop" },
+  "retry_policy": { "max_retry": 1, "backoff_ms": 500, "retryable_codes": ["E-SKILL-0507"] },
+  "recovery": [
+    { "step": "L1", "action": "retry_current_chunk" },
+    { "step": "L2", "action": "relocalize" },
+    { "step": "L4", "action": "escalate_to_agent" }
+  ],
+  "resource_profile": { "npu_reserved": "none", "exclusive_devices": ["base"], "cpu_affinity": "fast" },
+  "permissions": ["navigation.execute"],
+  "safety_impact": { "motion_class": "base", "risk_level": "medium", "requires_arm": false },
+  "observability": { "metrics": ["skill.navigate.duration_ms"], "events": ["skill.progress"] },
+  "test_hooks": { "progress_ticks": 4 }
+}

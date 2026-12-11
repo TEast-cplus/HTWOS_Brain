@@ -1,0 +1,13 @@
+{
+  "process_id": "P06",
+  "process_name": "robot-communication",
+  "version": "1.0.0",
+  "executable": "communication_service_cpp",
+  "dependencies": ["P09"],
+  "startup_policy": "with_platform",
+  "shutdown_policy": "disconnect_hal_then_stop",
+  "restart_policy": "on_failure",
+  "health_check": { "url": "http://127.0.0.1:8093/v1/health", "interval_sec": 10 },
+  "failure_policy": { "control_safe_degrade": true },
+  "deployment_target": "rk3588_edge"
+}

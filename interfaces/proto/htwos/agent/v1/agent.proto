@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package htwos.agent.v1;
+
+option csharp_namespace = "Htwos.Agent.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.agent.v1";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+message AgentConfig {
+  string profile_id = 1;
+  string reasoning_model_id = 2;
+  string planner_profile_id = 3;
+  uint32 max_replan_attempts = 4;
+  bool enable_memory = 5;
+  bool allow_edge_assistance = 6;
+  google.protobuf.Struct parameters = 7;
+}
+
+enum AgentState {
+  AGENT_STATE_UNSPECIFIED = 0;
+  AGENT_STATE_CREATED = 1;
+  AGENT_STATE_INITIALIZING = 2;
+  AGENT_STATE_READY = 3;
+  AGENT_STATE_RUNNING = 4;
+  AGENT_STATE_WAITING_SKILL = 5;
+  AGENT_STATE_REPLANNING = 6;
+  AGENT_STATE_RECOVERING = 7;
+  AGENT_STATE_SUCCEEDED = 8;
+  AGENT_STATE_FAILED = 9;
+  AGENT_STATE_STOPPED = 10;
+}
+
+enum PlanNodeType {
+  PLAN_NODE_TYPE_UNSPECIFIED = 0;
+  PLAN_NODE_TYPE_SKILL = 1;
+  PLAN_NODE_TYPE_CONDITION = 2;
+  PLAN_NODE_TYPE_PARALLEL = 3;
+  PLAN_NODE_TYPE_WAIT = 4;
+  PLAN_NODE_TYPE_USER_CONFIRMATION = 5;
+}
+
+enum PlanNodeState {
+  PLAN_NODE_STATE_UNSPECIFIED = 0;
+  PLAN_NODE_STATE_PENDING = 1;
+  PLAN_NODE_STATE_READY = 2;
+  PLAN_NODE_STATE_RUNNING = 3;
+  PLAN_NODE_STATE_SUCCEEDED = 4;
+  PLAN_NODE_STATE_FAILED = 5;
+  PLAN_NODE_STATE_SKIPPED = 6;
+  PLAN_NODE_STATE_BLOCKED = 7;
+}
+
+message PlanNode {
+  string node_id = 1;
+  PlanNodeType type = 2;
+  string skill_id = 3;
+  string skill_version_constraint = 4;
+  google.protobuf.Struct parameters = 5;
+  repeated string depends_on_node_ids = 6;
+  PlanNodeState state = 7;
+  uint32 retry_limit = 8;
+  htwos.common.v1.RequestPriority priority = 9;
+  string completion_condition = 10;
+}
+
+message TaskGraph {
+  string graph_id = 1;
+  string task_id = 2;
+  uint64 graph_revision = 3;
+  repeated PlanNode nodes = 4;
+  google.protobuf.Timestamp created_at = 5;
+  string planner_version = 6;
+  string rationale = 7;
+}
+
+message AgentStatus {
+  string agent_id = 1;
+  string task_id = 2;
+  AgentState state = 3;
+  uint64 revision = 4;
+  string current_node_id = 5;
+  string task_graph_id = 6;
+  uint64 task_graph_revision = 7;
+  uint32 replan_count = 8;
+  htwos.common.v1.HealthStatus health = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  htwos.common.v1.ErrorDetail last_error = 11;
+}
+
+message StartAgentRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  AgentConfig config = 3;
+}
+
+message StartAgentResponse {
+  AgentStatus status = 1;
+  TaskGraph initial_graph = 2;
+}
+
+message GetAgentStatusRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string agent_id = 2;
+}
+
+message GetAgentStatusResponse {
+  AgentStatus status = 1;
+}
+
+enum ReplanTrigger {
+  REPLAN_TRIGGER_UNSPECIFIED = 0;
+  REPLAN_TRIGGER_SKILL_FAILURE = 1;
+  REPLAN_TRIGGER_WORLD_STATE_CHANGED = 2;
+  REPLAN_TRIGGER_GOAL_DEVIATION = 3;
+  REPLAN_TRIGGER_RESOURCE_UNAVAILABLE = 4;
+  REPLAN_TRIGGER_USER_UPDATE = 5;
+  REPLAN_TRIGGER_RECOVERY_BUDGET_EXHAUSTED = 6;
+}
+
+message ReplanRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string agent_id = 2;
+  ReplanTrigger trigger = 3;
+  string current_world_state_ref = 4;
+  string failure_event_ref = 5;
+  bool preserve_completed_nodes = 6;
+  string reason = 7;
+}
+
+message ReplanResponse {
+  TaskGraph graph = 1;
+  AgentStatus status = 2;
+}
+
+message UpdateAgentContextRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string agent_id = 2;
+  google.protobuf.Struct patch = 3;
+  repeated htwos.common.v1.DataReference references = 4;
+}
+
+message WatchAgentEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string agent_id = 2;
+  string task_id = 3;
+  uint64 after_sequence = 4;
+}
+
+message StopAgentRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string agent_id = 2;
+  string reason = 3;
+}
+
+message AgentEvent {
+  string event_id = 1;
+  string agent_id = 2;
+  string task_id = 3;
+  uint64 sequence = 4;
+  AgentState state = 5;
+  string event_type = 6;
+  string message = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  htwos.common.v1.ErrorDetail error = 9;
+}
+
+service AgentService {
+  rpc StartAgent(StartAgentRequest) returns (StartAgentResponse);
+  rpc GetAgentStatus(GetAgentStatusRequest) returns (GetAgentStatusResponse);
+  rpc RequestReplan(ReplanRequest) returns (ReplanResponse);
+  rpc UpdateAgentContext(UpdateAgentContextRequest) returns (htwos.common.v1.CommandResponse);
+  rpc StopAgent(StopAgentRequest) returns (htwos.common.v1.CommandResponse);
+  rpc WatchAgentEvents(WatchAgentEventsRequest) returns (stream AgentEvent);
+}

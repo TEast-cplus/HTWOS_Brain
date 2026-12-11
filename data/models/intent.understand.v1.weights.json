@@ -1,0 +1,19 @@
+{
+  "engine": "intent_v1",
+  "version": "1.0.0",
+  "tags": {
+    "navigate": {
+      "keywords": ["导航", "nav", "move", "go to", "走到", "前往", "厨房", "kitchen", "桌子", "table"]
+    },
+    "grasp": {
+      "keywords": ["抓取", "grasp", "pick", "拿", "握", "杯", "cup", "object"]
+    },
+    "observe": {
+      "keywords": ["观察", "observe", "看", "扫描", "scene", "环境"]
+    }
+  },
+  "entities": {
+    "location": ["厨房", "客厅", "桌子", "kitchen", "table", "desk"],
+    "object": ["杯子", "cup", "物体", "object"]
+  }
+}

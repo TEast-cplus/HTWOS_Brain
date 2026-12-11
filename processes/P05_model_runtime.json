@@ -1,0 +1,13 @@
+{
+  "process_id": "P05",
+  "process_name": "model-runtime",
+  "version": "1.0.0",
+  "executable": "model_runtime_cpp",
+  "dependencies": ["P09"],
+  "startup_policy": "after_platform",
+  "shutdown_policy": "unload_all_models",
+  "restart_policy": "on_failure",
+  "health_check": { "url": "http://127.0.0.1:8092/v1/health", "interval_sec": 5 },
+  "failure_policy": { "reject_infer_while_down": true },
+  "deployment_target": "rk3588_edge"
+}

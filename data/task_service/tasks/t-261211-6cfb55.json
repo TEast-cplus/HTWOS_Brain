@@ -1,0 +1,112 @@
+{
+  "constraints": {
+    "allow_cloud": false,
+    "deadline_ms": 120000,
+    "max_retry": 1,
+    "safety_profile": "normal"
+  },
+  "created_at": {
+    "monotonic_ns": 167090470899982,
+    "quality": "FreeRun",
+    "utc_ns": 1796954657060469209
+  },
+  "failure": null,
+  "goal": "把这个水杯放到厨房去",
+  "input": {
+    "content": "把这个水杯放到厨房去",
+    "locale": "zh-CN",
+    "type": "text"
+  },
+  "links": {
+    "cancel": "/v1/tasks/t-261211-6cfb55/cancel",
+    "events": "/v1/tasks/t-261211-6cfb55/events",
+    "pause": "/v1/tasks/t-261211-6cfb55/pause",
+    "status": "/v1/tasks/t-261211-6cfb55"
+  },
+  "plan_version": 1,
+  "recovering": false,
+  "robot_id": "robot-001",
+  "source": {
+    "application": "CLOUD_UI",
+    "auth_scope": [
+      "app.task.create"
+    ],
+    "channel": "cloud_console",
+    "user_id": "cloud-user"
+  },
+  "state": "SUCCEEDED",
+  "step_outcomes": [
+    {
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s_observe"
+    },
+    {
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    },
+    {
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s2"
+    },
+    {
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s3"
+    },
+    {
+      "skill_id": "place_object",
+      "state": "SUCCEEDED",
+      "step_id": "s4"
+    }
+  ],
+  "steps": [
+    {
+      "dependencies": [],
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s_observe"
+    },
+    {
+      "dependencies": [
+        "s_observe"
+      ],
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    },
+    {
+      "dependencies": [
+        "s1"
+      ],
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s2"
+    },
+    {
+      "dependencies": [
+        "s2"
+      ],
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s3"
+    },
+    {
+      "dependencies": [
+        "s3"
+      ],
+      "skill_id": "place_object",
+      "state": "SUCCEEDED",
+      "step_id": "s4"
+    }
+  ],
+  "task_id": "t-261211-6cfb55",
+  "trace_id": "cloud-1796954657674",
+  "updated_at": {
+    "monotonic_ns": 167097299585182,
+    "quality": "FreeRun",
+    "utc_ns": 1796954663889154395
+  }
+}

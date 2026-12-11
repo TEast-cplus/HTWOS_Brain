@@ -1,0 +1,246 @@
+syntax = "proto3";
+
+package htwos.action.v1;
+
+option csharp_namespace = "Htwos.Action.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.action.v1";
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+enum ActionSource {
+  ACTION_SOURCE_UNSPECIFIED = 0;
+  ACTION_SOURCE_SKILL = 1;
+  ACTION_SOURCE_POLICY = 2;
+  ACTION_SOURCE_VLA = 3;
+  ACTION_SOURCE_LOCAL_PLANNER = 4;
+  ACTION_SOURCE_RECOVERY = 5;
+  ACTION_SOURCE_OPERATOR = 6;
+}
+
+enum ActionType {
+  ACTION_TYPE_UNSPECIFIED = 0;
+  ACTION_TYPE_BASE_TWIST = 1;
+  ACTION_TYPE_BASE_TRAJECTORY = 2;
+  ACTION_TYPE_JOINT_TRAJECTORY = 3;
+  ACTION_TYPE_END_EFFECTOR_POSE = 4;
+  ACTION_TYPE_GRIPPER_COMMAND = 5;
+  ACTION_TYPE_STOP = 6;
+  ACTION_TYPE_CUSTOM = 7;
+}
+
+enum ActionState {
+  ACTION_STATE_UNSPECIFIED = 0;
+  ACTION_STATE_CREATED = 1;
+  ACTION_STATE_VALIDATING = 2;
+  ACTION_STATE_ARBITRATING = 3;
+  ACTION_STATE_ACCEPTED = 4;
+  ACTION_STATE_EXECUTING = 5;
+  ACTION_STATE_SUCCEEDED = 6;
+  ACTION_STATE_REJECTED = 7;
+  ACTION_STATE_ABORTED = 8;
+  ACTION_STATE_CANCELLED = 9;
+  ACTION_STATE_TIMED_OUT = 10;
+}
+
+enum ExecutionTarget {
+  EXECUTION_TARGET_UNSPECIFIED = 0;
+  EXECUTION_TARGET_PHYSICAL = 1;
+  EXECUTION_TARGET_SIMULATION = 2;
+}
+
+enum SafetyMode {
+  SAFETY_MODE_UNSPECIFIED = 0;
+  SAFETY_MODE_NORMAL = 1;
+  SAFETY_MODE_REDUCED_SPEED = 2;
+  SAFETY_MODE_PROTECTIVE_STOP = 3;
+  SAFETY_MODE_EMERGENCY_STOP = 4;
+  SAFETY_MODE_FAULT = 5;
+}
+
+message BaseTwistCommand {
+  htwos.common.v1.Twist2D twist = 1;
+  string base_profile_id = 2;
+}
+
+message TrajectoryPoint {
+  google.protobuf.Duration time_from_start = 1;
+  htwos.common.v1.Pose3D pose = 2;
+  htwos.common.v1.Twist3D velocity = 3;
+}
+
+message BaseTrajectoryCommand {
+  string frame_id = 1;
+  repeated TrajectoryPoint points = 2;
+  string planner_id = 3;
+}
+
+message JointTrajectoryPoint {
+  google.protobuf.Duration time_from_start = 1;
+  repeated double positions_rad = 2;
+  repeated double velocities_rps = 3;
+  repeated double accelerations_radps2 = 4;
+}
+
+message JointTrajectoryCommand {
+  repeated string joint_names = 1;
+  repeated JointTrajectoryPoint points = 2;
+  string planning_group = 3;
+}
+
+message EndEffectorPoseCommand {
+  string end_effector_id = 1;
+  string frame_id = 2;
+  htwos.common.v1.Pose3D target_pose = 3;
+  string motion_profile_id = 4;
+}
+
+message GripperCommand {
+  string gripper_id = 1;
+  double position = 2;
+  double max_effort = 3;
+  bool wait_for_contact = 4;
+}
+
+message StopCommand {
+  bool controlled_deceleration = 1;
+  string reason = 2;
+}
+
+message CustomActionCommand {
+  string schema_id = 1;
+  google.protobuf.Struct payload = 2;
+}
+
+message ActionPayload {
+  oneof command {
+    BaseTwistCommand base_twist = 1;
+    BaseTrajectoryCommand base_trajectory = 2;
+    JointTrajectoryCommand joint_trajectory = 3;
+    EndEffectorPoseCommand end_effector_pose = 4;
+    GripperCommand gripper = 5;
+    StopCommand stop = 6;
+    CustomActionCommand custom = 7;
+  }
+}
+
+message ActionRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  string skill_instance_id = 3;
+  string behavior_session_id = 4;
+  string action_session_id = 5;
+  ActionSource source = 6;
+  ActionType type = 7;
+  ActionPayload payload = 8;
+  ExecutionTarget target = 9;
+  google.protobuf.Timestamp valid_until = 10;
+  htwos.common.v1.ExecutionConstraints constraints = 11;
+  bool preemptible = 12;
+  string arbitration_group = 13;
+  uint64 source_sequence = 14;
+}
+
+message ActionSession {
+  string action_session_id = 1;
+  string task_id = 2;
+  string skill_instance_id = 3;
+  ActionSource source = 4;
+  ActionType type = 5;
+  ActionState state = 6;
+  ExecutionTarget target = 7;
+  double progress = 8;
+  uint64 accepted_sequence = 9;
+  google.protobuf.Timestamp accepted_at = 10;
+  google.protobuf.Timestamp started_at = 11;
+  google.protobuf.Timestamp finished_at = 12;
+  string rejection_reason = 13;
+  htwos.common.v1.ErrorDetail error = 14;
+}
+
+message SafetyAdmissionResult {
+  bool permitted = 1;
+  SafetyMode mode = 2;
+  string reason = 3;
+  ActionPayload constrained_payload = 4;
+  google.protobuf.Timestamp evaluated_at = 5;
+  google.protobuf.Timestamp permit_expires_at = 6;
+  string policy_version = 7;
+  // Opaque, short-lived token issued by M7 and accepted only by trusted M8.
+  string execution_permit_token = 8;
+}
+
+message SafetyState {
+  SafetyMode mode = 1;
+  bool motion_permitted = 2;
+  bool emergency_stop_active = 3;
+  bool protective_stop_active = 4;
+  bool hardware_interlock_active = 5;
+  repeated string active_limit_ids = 6;
+  string fault_code = 7;
+  google.protobuf.Timestamp observed_at = 8;
+  string source_controller_id = 9;
+}
+
+message SubmitActionRequest {
+  ActionRequest action = 1;
+}
+
+message SubmitActionResponse {
+  ActionSession session = 1;
+  SafetyAdmissionResult admission = 2;
+}
+
+message GetActionStatusRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string action_session_id = 2;
+}
+
+message GetActionStatusResponse {
+  ActionSession session = 1;
+}
+
+message CancelActionRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string action_session_id = 2;
+  string reason = 3;
+}
+
+message GetSafetyStateRequest {
+  htwos.common.v1.RequestContext context = 1;
+}
+
+message GetSafetyStateResponse {
+  SafetyState state = 1;
+}
+
+message WatchActionEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  string action_session_id = 3;
+  uint64 after_sequence = 4;
+}
+
+message ActionEvent {
+  string event_id = 1;
+  string action_session_id = 2;
+  string task_id = 3;
+  uint64 sequence = 4;
+  ActionState state = 5;
+  string event_type = 6;
+  double progress = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  SafetyAdmissionResult admission = 9;
+  htwos.common.v1.ErrorDetail error = 10;
+}
+
+service ActionService {
+  rpc SubmitAction(SubmitActionRequest) returns (SubmitActionResponse);
+  rpc GetActionStatus(GetActionStatusRequest) returns (GetActionStatusResponse);
+  rpc CancelAction(CancelActionRequest) returns (htwos.common.v1.CommandResponse);
+  rpc GetSafetyState(GetSafetyStateRequest) returns (GetSafetyStateResponse);
+  rpc WatchActionEvents(WatchActionEventsRequest) returns (stream ActionEvent);
+}

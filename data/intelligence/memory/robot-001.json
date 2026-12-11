@@ -1,0 +1,21 @@
+{
+  "robot_id": "robot-001",
+  "default_constraints": {
+    "safety_profile": "normal",
+    "note": "厨房区域需 conservative 接近动态障碍"
+  },
+  "entries": [
+    {
+      "id": "mem-kitchen-nav",
+      "keywords": "厨房 导航 nav kitchen",
+      "summary": "从客厅到厨房常用路径经走廊左侧，避免餐桌障碍。",
+      "prefer_skills": ["observe_scene", "navigate_to"]
+    },
+    {
+      "id": "mem-grasp-cup",
+      "keywords": "抓取 杯子 grasp 桌",
+      "summary": "抓取杯子前先 observe_scene 确认桌面物体。",
+      "prefer_skills": ["observe_scene", "grasp_object"]
+    }
+  ]
+}

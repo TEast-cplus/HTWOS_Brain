@@ -1,0 +1,99 @@
+{
+  "constraints": {
+    "allow_cloud": false,
+    "deadline_ms": 120000,
+    "max_retry": 1,
+    "safety_profile": "normal"
+  },
+  "created_at": {
+    "monotonic_ns": 168252069166461,
+    "quality": "FreeRun",
+    "utc_ns": 1796955818658735653
+  },
+  "failure": null,
+  "goal": "去冰箱里拿个苹果给我",
+  "input": {
+    "content": "去冰箱里拿个苹果给我",
+    "locale": "zh-CN",
+    "type": "text"
+  },
+  "links": {
+    "cancel": "/v1/tasks/t-261211-0041be/cancel",
+    "events": "/v1/tasks/t-261211-0041be/events",
+    "pause": "/v1/tasks/t-261211-0041be/pause",
+    "status": "/v1/tasks/t-261211-0041be"
+  },
+  "plan_version": 1,
+  "recovering": false,
+  "robot_id": "robot-001",
+  "source": {
+    "application": "CLOUD_UI",
+    "auth_scope": [
+      "app.task.create"
+    ],
+    "channel": "cloud_console",
+    "user_id": "cloud-user"
+  },
+  "state": "SUCCEEDED",
+  "step_outcomes": [
+    {
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s_nav_site"
+    },
+    {
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s_recognize"
+    },
+    {
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s_grasp"
+    },
+    {
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s_nav_return"
+    }
+  ],
+  "steps": [
+    {
+      "dependencies": [],
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s_nav_site"
+    },
+    {
+      "dependencies": [
+        "s_nav_site"
+      ],
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s_recognize"
+    },
+    {
+      "dependencies": [
+        "s_recognize"
+      ],
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s_grasp"
+    },
+    {
+      "dependencies": [
+        "s_grasp"
+      ],
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s_nav_return"
+    }
+  ],
+  "task_id": "t-261211-0041be",
+  "trace_id": "cloud-1796955819202",
+  "updated_at": {
+    "monotonic_ns": 168257050987103,
+    "quality": "FreeRun",
+    "utc_ns": 1796955823640556300
+  }
+}

@@ -1,0 +1,31 @@
+# RDK S100 实验室：已部署 OE-LLM qwen3_0.6b_w8 @ 192.168.127.10:8080
+# 用法: export HTWOS_PLATFORM_CONFIG=$HTWOS_BRAIN_ROOT/config/rdk_s100.lab.yaml
+#       export HTWOS_MODEL_HTTP_INFER=1 HTWOS_INTENT_USE_LLM=1
+
+platform:
+  name: rdk_s100
+  architecture: aarch64
+
+model:
+  id: qwen3-0.6b
+  family: qwen3
+  path: /opt/htwos/models/qwen3-0.6b
+
+runtime:
+  backend: oellm
+  mode: http
+  base_url: http://192.168.127.10:8080/v1
+  chat_path: /chat/completions
+  model_name: qwen3_0.6b_w8
+
+inference:
+  context_length: 1024
+  max_new_tokens: 64
+  concurrency: 1
+  temperature: 0
+  top_p: 1.0
+  enable_thinking: false
+
+intent:
+  use_llm: true
+  model_id: intent.llm.v1

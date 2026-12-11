@@ -1,0 +1,195 @@
+syntax = "proto3";
+
+package htwos.task.v1;
+
+option csharp_namespace = "Htwos.Task.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.task.v1";
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+message GoalSpec {
+  string description = 1;
+  google.protobuf.Struct parameters = 2;
+  string completion_criteria_json = 3;
+  repeated string required_capability_ids = 4;
+  string target_entity_id = 5;
+  string domain = 6;
+}
+
+message TaskConstraints {
+  google.protobuf.Duration max_duration = 1;
+  htwos.common.v1.ExecutionConstraints execution = 2;
+  uint32 max_recovery_attempts = 3;
+  bool allow_degraded_execution = 4;
+  bool require_human_confirmation = 5;
+  map<string, string> custom_constraints = 6;
+}
+
+message TaskSpec {
+  string task_type = 1;
+  GoalSpec goal = 2;
+  TaskConstraints constraints = 3;
+  htwos.common.v1.RequestPriority priority = 4;
+  string source = 5;
+  string source_request_id = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  google.protobuf.Struct metadata = 8;
+}
+
+enum TaskState {
+  TASK_STATE_UNSPECIFIED = 0;
+  TASK_STATE_ACCEPTED = 1;
+  TASK_STATE_QUEUED = 2;
+  TASK_STATE_RUNNING = 3;
+  TASK_STATE_PAUSING = 4;
+  TASK_STATE_PAUSED = 5;
+  TASK_STATE_RESUMING = 6;
+  TASK_STATE_CANCELLING = 7;
+  TASK_STATE_CANCELLED = 8;
+  TASK_STATE_SUCCEEDED = 9;
+  TASK_STATE_FAILED = 10;
+  TASK_STATE_INTERRUPTED = 11;
+}
+
+enum TaskPhase {
+  TASK_PHASE_UNSPECIFIED = 0;
+  TASK_PHASE_PLANNING = 1;
+  TASK_PHASE_WAITING_RESOURCE = 2;
+  TASK_PHASE_EXECUTING = 3;
+  TASK_PHASE_WAITING_SKILL = 4;
+  TASK_PHASE_VERIFYING = 5;
+  TASK_PHASE_RECOVERING = 6;
+  TASK_PHASE_WAITING_USER = 7;
+}
+
+enum TaskEventType {
+  TASK_EVENT_TYPE_UNSPECIFIED = 0;
+  TASK_EVENT_TYPE_CREATED = 1;
+  TASK_EVENT_TYPE_STATE_CHANGED = 2;
+  TASK_EVENT_TYPE_PHASE_CHANGED = 3;
+  TASK_EVENT_TYPE_PROGRESS = 4;
+  TASK_EVENT_TYPE_COMPLETED = 5;
+  TASK_EVENT_TYPE_FAILED = 6;
+  TASK_EVENT_TYPE_INTERRUPTED = 7;
+  TASK_EVENT_TYPE_RESULT_UPDATED = 8;
+}
+
+message TaskResult {
+  bool success = 1;
+  string result_code = 2;
+  string message = 3;
+  google.protobuf.Struct output = 4;
+  repeated htwos.common.v1.DataReference output_data = 5;
+  google.protobuf.Timestamp completed_at = 6;
+}
+
+message TaskRecord {
+  string task_id = 1;
+  TaskSpec spec = 2;
+  TaskState state = 3;
+  TaskPhase phase = 4;
+  double progress = 5;
+  string agent_id = 6;
+  uint64 revision = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  google.protobuf.Timestamp started_at = 10;
+  google.protobuf.Timestamp finished_at = 11;
+  TaskResult result = 12;
+  htwos.common.v1.ErrorDetail last_error = 13;
+  string context_ref = 14;
+  string plan_ref = 15;
+}
+
+message CreateTaskRequest {
+  htwos.common.v1.RequestContext context = 1;
+  TaskSpec spec = 2;
+}
+
+message CreateTaskResponse {
+  TaskRecord task = 1;
+  bool deduplicated = 2;
+}
+
+message GetTaskRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+}
+
+message GetTaskResponse {
+  TaskRecord task = 1;
+}
+
+message CancelTaskRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  string reason = 3;
+  bool safe_stop_required = 4;
+}
+
+message PauseTaskRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  string reason = 3;
+}
+
+message ResumeTaskRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+}
+
+message TaskCommandResponse {
+  htwos.common.v1.CommandResponse command = 1;
+  TaskRecord task = 2;
+}
+
+message ListTasksRequest {
+  htwos.common.v1.RequestContext context = 1;
+  htwos.common.v1.PageRequest page = 2;
+  repeated TaskState states = 3;
+  string task_type = 4;
+  string source = 5;
+  google.protobuf.Timestamp created_after = 6;
+  google.protobuf.Timestamp created_before = 7;
+}
+
+message ListTasksResponse {
+  repeated TaskRecord tasks = 1;
+  htwos.common.v1.PageResponse page = 2;
+}
+
+message WatchTaskEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  uint64 after_sequence = 3;
+}
+
+message TaskEvent {
+  string event_id = 1;
+  string task_id = 2;
+  uint64 sequence = 3;
+  TaskEventType type = 4;
+  TaskState previous_state = 5;
+  TaskState current_state = 6;
+  TaskPhase phase = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  string reason = 9;
+  double progress = 10;
+  TaskResult result = 11;
+  htwos.common.v1.ErrorDetail error = 12;
+  string trace_id = 13;
+}
+
+service TaskService {
+  rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
+  rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
+  rpc CancelTask(CancelTaskRequest) returns (TaskCommandResponse);
+  rpc PauseTask(PauseTaskRequest) returns (TaskCommandResponse);
+  rpc ResumeTask(ResumeTaskRequest) returns (TaskCommandResponse);
+  rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  rpc WatchTaskEvents(WatchTaskEventsRequest) returns (stream TaskEvent);
+}

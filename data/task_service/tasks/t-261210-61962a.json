@@ -1,0 +1,99 @@
+{
+  "constraints": {
+    "allow_cloud": true,
+    "deadline_ms": 60000,
+    "max_retry": 2,
+    "safety_profile": "normal"
+  },
+  "created_at": {
+    "monotonic_ns": 113756310233720,
+    "quality": "FreeRun",
+    "utc_ns": 1796901322899802908
+  },
+  "failure": null,
+  "goal": "去书房拿一本书给我",
+  "input": {
+    "content": "去书房拿一本书给我",
+    "locale": "zh-CN",
+    "type": "text"
+  },
+  "links": {
+    "cancel": "/v1/tasks/t-261210-61962a/cancel",
+    "events": "/v1/tasks/t-261210-61962a/events",
+    "pause": "/v1/tasks/t-261210-61962a/pause",
+    "status": "/v1/tasks/t-261210-61962a"
+  },
+  "plan_version": 1,
+  "recovering": false,
+  "robot_id": "BenD15-1",
+  "source": {
+    "application": "legacy_client",
+    "auth_scope": [
+      "app.task.create"
+    ],
+    "channel": "app",
+    "user_id": "user-legacy"
+  },
+  "state": "SUCCEEDED",
+  "step_outcomes": [
+    {
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s_observe"
+    },
+    {
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    },
+    {
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s2"
+    },
+    {
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s3"
+    }
+  ],
+  "steps": [
+    {
+      "dependencies": [],
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s_observe"
+    },
+    {
+      "dependencies": [
+        "s_observe"
+      ],
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    },
+    {
+      "dependencies": [
+        "s1"
+      ],
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s2"
+    },
+    {
+      "dependencies": [
+        "s2"
+      ],
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s3"
+    }
+  ],
+  "task_id": "t-261210-61962a",
+  "trace_id": "trace-32940aa4",
+  "updated_at": {
+    "monotonic_ns": 113761934090955,
+    "quality": "FreeRun",
+    "utc_ns": 1796901328523660139
+  }
+}

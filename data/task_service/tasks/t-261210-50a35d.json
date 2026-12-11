@@ -1,0 +1,99 @@
+{
+  "constraints": {
+    "allow_cloud": false,
+    "deadline_ms": 120000,
+    "max_retry": 1,
+    "safety_profile": "normal"
+  },
+  "created_at": {
+    "monotonic_ns": 114312277689240,
+    "quality": "FreeRun",
+    "utc_ns": 1796901878867258439
+  },
+  "failure": null,
+  "goal": "导航到厨房拿水杯",
+  "input": {
+    "content": "导航到厨房拿水杯",
+    "locale": "zh-CN",
+    "type": "text"
+  },
+  "links": {
+    "cancel": "/v1/tasks/t-261210-50a35d/cancel",
+    "events": "/v1/tasks/t-261210-50a35d/events",
+    "pause": "/v1/tasks/t-261210-50a35d/pause",
+    "status": "/v1/tasks/t-261210-50a35d"
+  },
+  "plan_version": 1,
+  "recovering": false,
+  "robot_id": "robot-001",
+  "source": {
+    "application": "CLOUD_UI",
+    "auth_scope": [
+      "app.task.create"
+    ],
+    "channel": "cloud_console",
+    "user_id": "u"
+  },
+  "state": "SUCCEEDED",
+  "step_outcomes": [
+    {
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s_observe"
+    },
+    {
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    },
+    {
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s2"
+    },
+    {
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s3"
+    }
+  ],
+  "steps": [
+    {
+      "dependencies": [],
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s_observe"
+    },
+    {
+      "dependencies": [
+        "s_observe"
+      ],
+      "skill_id": "navigate_to",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    },
+    {
+      "dependencies": [
+        "s1"
+      ],
+      "skill_id": "recognize_target",
+      "state": "SUCCEEDED",
+      "step_id": "s2"
+    },
+    {
+      "dependencies": [
+        "s2"
+      ],
+      "skill_id": "grasp_object",
+      "state": "SUCCEEDED",
+      "step_id": "s3"
+    }
+  ],
+  "task_id": "t-261210-50a35d",
+  "trace_id": "cloud-test-py",
+  "updated_at": {
+    "monotonic_ns": 114318088025584,
+    "quality": "FreeRun",
+    "utc_ns": 1796901884677594731
+  }
+}

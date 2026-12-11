@@ -1,0 +1,13 @@
+{
+  "process_id": "P09",
+  "process_name": "robot-platform",
+  "version": "1.0.0",
+  "executable": "platform_service_cpp",
+  "dependencies": [],
+  "startup_policy": "first",
+  "shutdown_policy": "stop_after_dependents",
+  "restart_policy": "watchdog",
+  "health_check": { "url": "http://127.0.0.1:8090/v1/health", "interval_sec": 5 },
+  "failure_policy": { "broadcast_degraded_mode": true },
+  "deployment_target": "rk3588_edge"
+}

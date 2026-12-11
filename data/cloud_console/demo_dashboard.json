@@ -1,0 +1,97 @@
+{
+  "success": true,
+  "task_id": "demo-host-snack",
+  "robot_id": "robot-001",
+  "trace_id": "trace-demo-snack-001",
+  "state": "RUNNING",
+  "received": {
+    "content": "主人回来了，收拾客厅零食杂物并递一杯水",
+    "type": "text"
+  },
+  "progress": 0.72,
+  "timeline": [
+    {
+      "order": "01",
+      "time_range": "0:00–0:17",
+      "title": "理解模糊语义",
+      "step_id": "s_semantic",
+      "skill_id": "intent_parse",
+      "status": "done"
+    },
+    {
+      "order": "02",
+      "time_range": "0:17–0:27",
+      "title": "扔掉空薯片袋",
+      "step_id": "s_trash_chip",
+      "skill_id": "manipulation.dispose",
+      "status": "done"
+    },
+    {
+      "order": "03",
+      "time_range": "0:27–0:39",
+      "title": "放好可乐",
+      "step_id": "s_place_cola",
+      "skill_id": "place_object",
+      "status": "done"
+    },
+    {
+      "order": "04",
+      "time_range": "0:39–0:55",
+      "title": "好薯片",
+      "step_id": "s_chip_ok",
+      "skill_id": "manipulation.arrange",
+      "status": "done"
+    },
+    {
+      "order": "05",
+      "time_range": "0:55–1:17",
+      "title": "倒水给主人",
+      "step_id": "s_water",
+      "skill_id": "manipulation.pour",
+      "status": "done"
+    },
+    {
+      "order": "06",
+      "time_range": "1:17–1:57",
+      "title": "自主执行存放酸奶",
+      "step_id": "s_yogurt",
+      "skill_id": "place_object",
+      "status": "running"
+    },
+    {
+      "order": "07",
+      "time_range": "1:57–2:15",
+      "title": "自主提取衣物清洗",
+      "step_id": "s_laundry",
+      "skill_id": "navigate_to",
+      "status": "pending"
+    }
+  ],
+  "decisions": {
+    "executed_history": [
+      { "index": 1, "text": "1.Place(锅铲,锅)" },
+      { "index": 2, "text": "2.Turn(旋钮,off)" }
+    ],
+    "robot_new_sequence": [
+      { "index": 3, "text": "3.Scan(厨房)" },
+      { "index": 4, "text": "4.Navigate_to(客厅)" },
+      { "index": 5, "text": "5.Scan(客厅)" },
+      { "index": 6, "text": "6.Navigate_to(玄关)" },
+      { "index": 7, "text": "7.Scan(玄关)" },
+      { "index": 8, "text": "8.Navigate_to(厕所)" },
+      { "index": 9, "text": "9.Scan(厕所)" },
+      { "index": 10, "text": "10.Navigate_to(卧室)" },
+      { "index": 11, "text": "11.Scan(卧室)" },
+      { "index": 12, "text": "12.Done()" }
+    ]
+  },
+  "sources": {
+    "task": true,
+    "context": true,
+    "agent": true,
+    "m0_event_count": 48,
+    "task_event_count": 12,
+    "demo": true
+  },
+  "updated_at": "2026-12-10T08:00:00+00:00"
+}

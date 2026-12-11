@@ -1,0 +1,295 @@
+syntax = "proto3";
+
+package htwos.model.v1;
+
+option csharp_namespace = "Htwos.Model.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.model.v1";
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+enum ModelType {
+  MODEL_TYPE_UNSPECIFIED = 0;
+  MODEL_TYPE_CLASSIFICATION = 1;
+  MODEL_TYPE_DETECTION = 2;
+  MODEL_TYPE_SEGMENTATION = 3;
+  MODEL_TYPE_ASR = 4;
+  MODEL_TYPE_TTS = 5;
+  MODEL_TYPE_SLM = 6;
+  MODEL_TYPE_LLM = 7;
+  MODEL_TYPE_VLM = 8;
+  MODEL_TYPE_VLA = 9;
+  MODEL_TYPE_WORLD_MODEL = 10;
+  MODEL_TYPE_EMBEDDING = 11;
+  MODEL_TYPE_POLICY = 12;
+  MODEL_TYPE_OTHER = 13;
+}
+
+enum ModelInstanceState {
+  MODEL_INSTANCE_STATE_UNSPECIFIED = 0;
+  MODEL_INSTANCE_STATE_REGISTERED = 1;
+  MODEL_INSTANCE_STATE_LOADING = 2;
+  MODEL_INSTANCE_STATE_WARMING = 3;
+  MODEL_INSTANCE_STATE_READY = 4;
+  MODEL_INSTANCE_STATE_DRAINING = 5;
+  MODEL_INSTANCE_STATE_UNLOADING = 6;
+  MODEL_INSTANCE_STATE_UNLOADED = 7;
+  MODEL_INSTANCE_STATE_FAILED = 8;
+}
+
+enum InferenceJobState {
+  INFERENCE_JOB_STATE_UNSPECIFIED = 0;
+  INFERENCE_JOB_STATE_ACCEPTED = 1;
+  INFERENCE_JOB_STATE_QUEUED = 2;
+  INFERENCE_JOB_STATE_RUNNING = 3;
+  INFERENCE_JOB_STATE_STREAMING = 4;
+  INFERENCE_JOB_STATE_SUCCEEDED = 5;
+  INFERENCE_JOB_STATE_FAILED = 6;
+  INFERENCE_JOB_STATE_CANCELLED = 7;
+  INFERENCE_JOB_STATE_TIMED_OUT = 8;
+  INFERENCE_JOB_STATE_REJECTED = 9;
+}
+
+message ModelManifest {
+  string model_id = 1;
+  string name = 2;
+  string version = 3;
+  ModelType type = 4;
+  string framework = 5;
+  string backend_constraint = 6;
+  htwos.common.v1.DataReference artifact = 7;
+  string artifact_sha256 = 8;
+  string signature_reference = 9;
+  string input_schema_json = 10;
+  string output_schema_json = 11;
+  htwos.common.v1.ResourceRequirement resources = 12;
+  bool supports_streaming = 13;
+  bool supports_cancellation = 14;
+  bool supports_batching = 15;
+  uint32 preferred_batch_size = 16;
+  google.protobuf.Duration estimated_warmup_time = 17;
+  map<string, string> labels = 18;
+  google.protobuf.Timestamp registered_at = 19;
+  string runtime_compatibility = 20;
+}
+
+message ModelInstance {
+  string model_instance_id = 1;
+  string model_id = 2;
+  string model_version = 3;
+  string backend_id = 4;
+  ModelInstanceState state = 5;
+  htwos.common.v1.ResourceRequirement allocated_resources = 6;
+  google.protobuf.Timestamp loaded_at = 7;
+  google.protobuf.Timestamp last_used_at = 8;
+  htwos.common.v1.HealthStatus health = 9;
+  map<string, double> runtime_metrics = 10;
+}
+
+message RegisterModelRequest {
+  htwos.common.v1.RequestContext context = 1;
+  ModelManifest manifest = 2;
+}
+
+message GetModelManifestRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string model_id = 2;
+  string version = 3;
+}
+
+message GetModelManifestResponse {
+  ModelManifest manifest = 1;
+}
+
+message LoadModelRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string model_id = 2;
+  string version_constraint = 3;
+  string preferred_backend_id = 4;
+  htwos.common.v1.ResourceRequirement resource_budget = 5;
+  bool warmup = 6;
+  bool allow_cpu_fallback = 7;
+}
+
+message LoadModelResponse {
+  ModelInstance instance = 1;
+}
+
+message UnloadModelRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string model_instance_id = 2;
+  bool drain_inflight_jobs = 3;
+  google.protobuf.Duration drain_timeout = 4;
+}
+
+message GetModelInstanceRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string model_instance_id = 2;
+}
+
+message GetModelInstanceResponse {
+  ModelInstance instance = 1;
+}
+
+message ListModelsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  htwos.common.v1.PageRequest page = 2;
+  ModelType type = 3;
+  string backend_constraint = 4;
+}
+
+message ListModelsResponse {
+  repeated ModelManifest models = 1;
+  htwos.common.v1.PageResponse page = 2;
+}
+
+message ModelRequirement {
+  string model_id = 1;
+  string version_constraint = 2;
+  ModelType type = 3;
+  string capability_profile = 4;
+  bool allow_fallback = 5;
+  repeated string preferred_backend_ids = 6;
+}
+
+message TensorDescriptor {
+  string dtype = 1;
+  repeated int64 shape = 2;
+  repeated int64 strides = 3;
+  string layout = 4;
+  htwos.common.v1.DataReference data = 5;
+}
+
+message InferenceInput {
+  string name = 1;
+  oneof value {
+    string text = 2;
+    google.protobuf.Struct structured = 3;
+    htwos.common.v1.DataReference data = 4;
+    TensorDescriptor tensor = 5;
+  }
+}
+
+message InferenceRequest {
+  htwos.common.v1.RequestContext context = 1;
+  ModelRequirement model = 2;
+  repeated InferenceInput inputs = 3;
+  google.protobuf.Struct parameters = 4;
+  bool request_streaming = 5;
+  string caller_instance_id = 6;
+}
+
+message InferenceOutput {
+  string name = 1;
+  oneof value {
+    string text = 2;
+    google.protobuf.Struct structured = 3;
+    htwos.common.v1.DataReference data = 4;
+    TensorDescriptor tensor = 5;
+  }
+}
+
+message InferenceResult {
+  string job_id = 1;
+  string model_id = 2;
+  string model_version = 3;
+  string model_instance_id = 4;
+  InferenceJobState state = 5;
+  repeated InferenceOutput outputs = 6;
+  google.protobuf.Duration queue_time = 7;
+  google.protobuf.Duration execution_time = 8;
+  google.protobuf.Timestamp completed_at = 9;
+  htwos.common.v1.ErrorDetail error = 10;
+  google.protobuf.Struct metrics = 11;
+}
+
+message InferenceStreamStart {
+  htwos.common.v1.RequestContext context = 1;
+  ModelRequirement model = 2;
+  google.protobuf.Struct parameters = 3;
+  string caller_instance_id = 4;
+}
+
+message InferenceStreamInput {
+  string stream_id = 1;
+  uint64 sequence = 2;
+  InferenceInput input = 3;
+  google.protobuf.Timestamp captured_at = 4;
+}
+
+message InferenceStreamFinish {
+  string stream_id = 1;
+  bool cancel = 2;
+  string reason = 3;
+}
+
+message InferenceStreamRequest {
+  oneof message {
+    InferenceStreamStart start = 1;
+    InferenceStreamInput input = 2;
+    InferenceStreamFinish finish = 3;
+  }
+}
+
+message InferenceChunk {
+  string job_id = 1;
+  uint64 sequence = 2;
+  bool is_final = 3;
+  repeated InferenceOutput outputs = 4;
+  InferenceJobState state = 5;
+  htwos.common.v1.ErrorDetail error = 6;
+  google.protobuf.Timestamp emitted_at = 7;
+}
+
+message GetInferenceJobRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string job_id = 2;
+}
+
+message GetInferenceJobResponse {
+  InferenceResult result = 1;
+}
+
+message WatchModelEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string model_id = 2;
+  string model_instance_id = 3;
+  uint64 after_sequence = 4;
+}
+
+message CancelInferenceRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string job_id = 2;
+  string reason = 3;
+}
+
+message ModelEvent {
+  string event_id = 1;
+  string model_id = 2;
+  string model_instance_id = 3;
+  string event_type = 4;
+  ModelInstanceState state = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  htwos.common.v1.ErrorDetail error = 7;
+}
+
+service ModelService {
+  // Management-plane operations.
+  rpc RegisterModel(RegisterModelRequest) returns (htwos.common.v1.CommandResponse);
+  rpc GetModelManifest(GetModelManifestRequest) returns (GetModelManifestResponse);
+  rpc GetModelInstance(GetModelInstanceRequest) returns (GetModelInstanceResponse);
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+  rpc LoadModel(LoadModelRequest) returns (LoadModelResponse);
+  rpc UnloadModel(UnloadModelRequest) returns (htwos.common.v1.CommandResponse);
+
+  // Runtime/data-plane operations.
+  rpc Infer(InferenceRequest) returns (InferenceResult);
+  rpc InferStream(InferenceRequest) returns (stream InferenceChunk);
+  rpc StreamInference(stream InferenceStreamRequest) returns (stream InferenceChunk);
+  rpc GetInferenceJob(GetInferenceJobRequest) returns (GetInferenceJobResponse);
+  rpc CancelInference(CancelInferenceRequest) returns (htwos.common.v1.CommandResponse);
+  rpc WatchModelEvents(WatchModelEventsRequest) returns (stream ModelEvent);
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Robot OS V1.0 逻辑服务默认 HTTP 端口（开发机 localhost）",
+  "services": {
+    "robot-gateway": "http://127.0.0.1:8080",
+    "robot-intelligence": "http://127.0.0.1:8091",
+    "robot-skill-runtime": "http://127.0.0.1:8301",
+    "robot-capability": "http://127.0.0.1:8077",
+    "model-runtime": "http://127.0.0.1:8092",
+    "robot-communication": "http://127.0.0.1:8093",
+    "robot-data": "http://127.0.0.1:8097",
+    "robot-control": "http://127.0.0.1:8095",
+    "robot-platform": "http://127.0.0.1:8090",
+    "task_service_cpp": "http://127.0.0.1:8089",
+    "provider_service": "http://127.0.0.1:8401",
+    "cloud-console": "http://127.0.0.1:8200"
+  }
+}

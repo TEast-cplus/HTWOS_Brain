@@ -1,0 +1,60 @@
+{
+  "constraints": {
+    "allow_cloud": false,
+    "deadline_ms": 120000,
+    "max_retry": 1,
+    "safety_profile": "normal"
+  },
+  "created_at": {
+    "monotonic_ns": 168803772059862,
+    "quality": "FreeRun",
+    "utc_ns": 1796956370361629076
+  },
+  "failure": null,
+  "goal": "看看前面有什么东西",
+  "input": {
+    "content": "看看前面有什么东西",
+    "locale": "zh-CN",
+    "type": "text"
+  },
+  "links": {
+    "cancel": "/v1/tasks/t-261211-bc7c9f/cancel",
+    "events": "/v1/tasks/t-261211-bc7c9f/events",
+    "pause": "/v1/tasks/t-261211-bc7c9f/pause",
+    "status": "/v1/tasks/t-261211-bc7c9f"
+  },
+  "plan_version": 1,
+  "recovering": false,
+  "robot_id": "robot-001",
+  "source": {
+    "application": "CLOUD_UI",
+    "auth_scope": [
+      "app.task.create"
+    ],
+    "channel": "cloud_console",
+    "user_id": "cloud-user"
+  },
+  "state": "SUCCEEDED",
+  "step_outcomes": [
+    {
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    }
+  ],
+  "steps": [
+    {
+      "dependencies": [],
+      "skill_id": "observe_scene",
+      "state": "SUCCEEDED",
+      "step_id": "s1"
+    }
+  ],
+  "task_id": "t-261211-bc7c9f",
+  "trace_id": "cloud-1796956370920",
+  "updated_at": {
+    "monotonic_ns": 168806447885167,
+    "quality": "FreeRun",
+    "utc_ns": 1796956373037454381
+  }
+}

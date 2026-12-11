@@ -1,0 +1,188 @@
+syntax = "proto3";
+
+package htwos.embodied.v1;
+
+option csharp_namespace = "Htwos.Embodied.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.embodied.v1";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+message RobotState {
+  htwos.common.v1.Pose3D pose = 1;
+  htwos.common.v1.Twist3D velocity = 2;
+  repeated double joint_positions_rad = 3;
+  repeated double joint_velocities_rps = 4;
+  double battery_percentage = 5;
+  string operating_mode = 6;
+  bool localization_valid = 7;
+  string map_id = 8;
+}
+
+message SceneObject {
+  string object_id = 1;
+  string class_id = 2;
+  string label = 3;
+  double confidence = 4;
+  htwos.common.v1.Pose3D pose = 5;
+  htwos.common.v1.BoundingBox3D bounds = 6;
+  htwos.common.v1.Vector3 velocity_mps = 7;
+  bool is_dynamic = 8;
+  map<string, string> attributes = 9;
+}
+
+message WorldStateSnapshot {
+  htwos.common.v1.Header header = 1;
+  string robot_id = 2;
+  uint64 world_state_revision = 3;
+  RobotState robot = 4;
+  repeated SceneObject objects = 5;
+  htwos.common.v1.DataReference local_map = 6;
+  htwos.common.v1.DataReference occupancy_grid = 7;
+  string active_task_id = 8;
+  string active_behavior_id = 9;
+  double state_confidence = 10;
+  htwos.common.v1.HealthStatus health = 11;
+  google.protobuf.Struct semantic_summary = 12;
+}
+
+message PerceptionObservation {
+  htwos.common.v1.Header header = 1;
+  string sensor_id = 2;
+  htwos.common.v1.DataReference raw_data = 3;
+  repeated SceneObject detections = 4;
+  htwos.common.v1.Pose3D sensor_pose = 5;
+  string model_id = 6;
+  string model_version = 7;
+}
+
+message BehaviorGoal {
+  string task_id = 1;
+  string skill_instance_id = 2;
+  string behavior_type = 3;
+  string target_id = 4;
+  htwos.common.v1.Pose3D target_pose = 5;
+  htwos.common.v1.ExecutionConstraints constraints = 6;
+  google.protobuf.Struct parameters = 7;
+  string world_state_ref = 8;
+}
+
+enum BehaviorState {
+  BEHAVIOR_STATE_UNSPECIFIED = 0;
+  BEHAVIOR_STATE_INACTIVE = 1;
+  BEHAVIOR_STATE_INITIALIZING = 2;
+  BEHAVIOR_STATE_READY = 3;
+  BEHAVIOR_STATE_ACTIVE = 4;
+  BEHAVIOR_STATE_DEGRADED = 5;
+  BEHAVIOR_STATE_STOPPING = 6;
+  BEHAVIOR_STATE_STOPPED = 7;
+  BEHAVIOR_STATE_FAULTED = 8;
+}
+
+message BehaviorStatus {
+  string behavior_session_id = 1;
+  BehaviorState state = 2;
+  double progress = 3;
+  string current_step = 4;
+  htwos.common.v1.ErrorDetail last_error = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message ActionCandidate {
+  string candidate_id = 1;
+  string source_policy_id = 2;
+  string source_model_version = 3;
+  string action_type = 4;
+  google.protobuf.Struct action_payload = 5;
+  double confidence = 6;
+  double estimated_success_probability = 7;
+  double estimated_cost = 8;
+  double estimated_risk = 9;
+  string validity_region = 10;
+  google.protobuf.Timestamp valid_until = 11;
+}
+
+message LocalPlan {
+  string plan_id = 1;
+  string behavior_session_id = 2;
+  repeated htwos.common.v1.Pose3D waypoints = 3;
+  repeated ActionCandidate candidates = 4;
+  string selected_candidate_id = 5;
+  double estimated_cost = 6;
+  double estimated_risk = 7;
+  google.protobuf.Timestamp generated_at = 8;
+}
+
+message ExecutionFeedback {
+  string feedback_id = 1;
+  string task_id = 2;
+  string behavior_session_id = 3;
+  string action_session_id = 4;
+  double progress = 5;
+  string feedback_type = 6;
+  string message = 7;
+  bool deviation_detected = 8;
+  htwos.common.v1.ErrorDetail error = 9;
+  google.protobuf.Timestamp occurred_at = 10;
+  htwos.common.v1.DataReference evidence = 11;
+}
+
+message StartBehaviorRequest {
+  htwos.common.v1.RequestContext context = 1;
+  BehaviorGoal goal = 2;
+}
+
+message UpdateBehaviorGoalRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string behavior_session_id = 2;
+  BehaviorGoal goal = 3;
+}
+
+message StartBehaviorResponse {
+  BehaviorStatus status = 1;
+}
+
+message UpdateBehaviorGoalResponse {
+  BehaviorStatus status = 1;
+}
+
+message StopBehaviorRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string behavior_session_id = 2;
+  string reason = 3;
+  bool controlled_stop = 4;
+}
+
+message GetWorldStateRequest {
+  htwos.common.v1.RequestContext context = 1;
+  uint64 min_revision = 2;
+  bool include_objects = 3;
+}
+
+message GetWorldStateResponse {
+  WorldStateSnapshot snapshot = 1;
+}
+
+message WatchWorldStateRequest {
+  htwos.common.v1.RequestContext context = 1;
+  uint64 after_revision = 2;
+  bool summary_only = 3;
+}
+
+message WatchExecutionFeedbackRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string task_id = 2;
+  string behavior_session_id = 3;
+  uint64 after_sequence = 4;
+}
+
+service EmbodiedExecutionService {
+  rpc StartBehavior(StartBehaviorRequest) returns (StartBehaviorResponse);
+  rpc UpdateBehaviorGoal(UpdateBehaviorGoalRequest) returns (UpdateBehaviorGoalResponse);
+  rpc StopBehavior(StopBehaviorRequest) returns (htwos.common.v1.CommandResponse);
+  rpc GetWorldState(GetWorldStateRequest) returns (GetWorldStateResponse);
+  rpc WatchWorldState(WatchWorldStateRequest) returns (stream WorldStateSnapshot);
+  rpc WatchExecutionFeedback(WatchExecutionFeedbackRequest) returns (stream ExecutionFeedback);
+}

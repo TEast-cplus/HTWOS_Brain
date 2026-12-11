@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RobotOsProcessManifest",
+  "type": "object",
+  "required": [
+    "process_id",
+    "process_name",
+    "version",
+    "executable",
+    "health_check"
+  ],
+  "properties": {
+    "process_id": { "type": "string", "pattern": "^P0[0-9]$" },
+    "process_name": { "type": "string" },
+    "version": { "type": "string" },
+    "executable": { "type": "string" },
+    "dependencies": { "type": "array", "items": { "type": "string" } },
+    "startup_policy": { "type": "string" },
+    "shutdown_policy": { "type": "string" },
+    "restart_policy": { "type": "string" },
+    "readiness_check": { "type": "object" },
+    "health_check": {
+      "type": "object",
+      "required": ["url", "interval_sec"],
+      "properties": {
+        "url": { "type": "string" },
+        "interval_sec": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "resource_limits": { "type": "object" },
+    "ipc_endpoints": { "type": "array" },
+    "failure_policy": { "type": "object" },
+    "deployment_target": { "type": "string" }
+  }
+}

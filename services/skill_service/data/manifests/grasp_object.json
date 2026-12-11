@@ -1,0 +1,67 @@
+{
+  "skill_name": "grasp_object",
+  "contract_version": "1.0.0",
+  "implementation_version": "0.1.0",
+  "display_name": "抓取物体",
+  "description": "识别目标并执行抓取，支持 VLA 与传统策略回退（AC-S-05）",
+  "input_schema": {
+    "type": "object",
+    "required": ["object_ref", "approach_frame"],
+    "properties": {
+      "object_ref": { "type": "string" },
+      "approach_frame": { "type": "string", "enum": ["tool0", "gripper_frame"] },
+      "max_grip_force_n": { "type": "number", "minimum": 0, "maximum": 60, "default": 25 },
+      "allow_vla": { "type": "boolean", "default": true }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["object_in_gripper"],
+    "properties": {
+      "object_in_gripper": { "type": "boolean" }
+    }
+  },
+  "preconditions": [
+    { "id": "arm_available", "optional": false, "default_ok": true }
+  ],
+  "postconditions": [
+    { "id": "object_in_gripper", "optional": false }
+  ],
+  "required_capabilities": [
+    { "capability_id": "vision.object_detection", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "manipulation.plan_grasp", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "motion.execute_trajectory", "min_contract_version": "1.0.0", "optional": false },
+    { "capability_id": "policy.vla_infer", "min_contract_version": "1.0.0", "optional": true },
+    { "capability_id": "gripper.set", "min_contract_version": "1.0.0", "optional": false }
+  ],
+  "body_compatibility": { "body_ids": ["wheely-compact-02", "robot-001", "BenD15-1"] },
+  "execution": {
+    "strategies": [
+      {
+        "name": "vla_policy",
+        "priority": 10,
+        "requires": { "model_ready": "smolvla_rknn", "capability": "policy.vla_infer" },
+        "fallback": "traditional_grasp"
+      },
+      { "name": "traditional_grasp", "priority": 20, "requires": {}, "fallback": null }
+    ]
+  },
+  "timeouts": { "prepare_ms": 1500, "execute_ms": 20000, "verify_ms": 1500, "teardown_ms": 1000 },
+  "cancellation": { "supported": true, "mode": "after_chunk", "stop_action": "hold_then_retract" },
+  "retry_policy": { "max_retry": 2, "backoff_ms": 300, "retryable_codes": ["E-SKILL-0503", "E-SKILL-0504"] },
+  "recovery": [
+    { "step": "L1", "action": "retry_current_chunk" },
+    { "step": "L2", "action": "re_observe_and_recompute_grasp" },
+    { "step": "L3", "action": "switch_strategy", "to": "traditional_grasp" },
+    { "step": "L4", "action": "escalate_to_agent" }
+  ],
+  "resource_profile": { "npu_reserved": "shared", "exclusive_devices": ["arm", "gripper"], "cpu_affinity": "fast" },
+  "permissions": ["manipulation.execute", "arm.lease"],
+  "safety_impact": { "motion_class": "base_and_arm", "risk_level": "medium", "requires_arm": true },
+  "observability": { "metrics": ["skill.grasp.success_rate"], "events": ["skill.recovered"] },
+  "test_hooks": {
+    "progress_ticks": 3,
+    "mock_capabilities": ["gripper.set"],
+    "force_postcondition_fail": false
+  }
+}

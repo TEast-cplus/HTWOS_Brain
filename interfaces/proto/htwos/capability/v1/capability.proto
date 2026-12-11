@@ -1,0 +1,180 @@
+syntax = "proto3";
+
+package htwos.capability.v1;
+
+option csharp_namespace = "Htwos.Capability.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.capability.v1";
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+message CapabilityContract {
+  string capability_id = 1;
+  string name = 2;
+  string version = 3;
+  string description = 4;
+  string input_schema_json = 5;
+  string output_schema_json = 6;
+  repeated string required_permissions = 7;
+  htwos.common.v1.QosProfile qos = 8;
+  google.protobuf.Duration default_timeout = 9;
+  bool supports_cancel = 10;
+  bool supports_streaming = 11;
+  repeated string supported_execution_modes = 12;
+  string compatibility_policy = 13;
+  google.protobuf.Timestamp registered_at = 14;
+}
+
+enum ProviderState {
+  PROVIDER_STATE_UNSPECIFIED = 0;
+  PROVIDER_STATE_DISCOVERED = 1;
+  PROVIDER_STATE_INITIALIZING = 2;
+  PROVIDER_STATE_READY = 3;
+  PROVIDER_STATE_BUSY = 4;
+  PROVIDER_STATE_DEGRADED = 5;
+  PROVIDER_STATE_UNHEALTHY = 6;
+  PROVIDER_STATE_STOPPING = 7;
+  PROVIDER_STATE_STOPPED = 8;
+}
+
+enum InvocationState {
+  INVOCATION_STATE_UNSPECIFIED = 0;
+  INVOCATION_STATE_ACCEPTED = 1;
+  INVOCATION_STATE_QUEUED = 2;
+  INVOCATION_STATE_RUNNING = 3;
+  INVOCATION_STATE_SUCCEEDED = 4;
+  INVOCATION_STATE_FAILED = 5;
+  INVOCATION_STATE_CANCELLED = 6;
+  INVOCATION_STATE_TIMED_OUT = 7;
+}
+
+message ProviderDescriptor {
+  string provider_id = 1;
+  string capability_id = 2;
+  string provider_version = 3;
+  string implementation_type = 4;
+  string vendor = 5;
+  repeated string supported_contract_versions = 6;
+  repeated string execution_modes = 7;
+  htwos.common.v1.ResourceRequirement resources = 8;
+  ProviderState state = 9;
+  htwos.common.v1.HealthStatus health = 10;
+  map<string, string> configuration = 11;
+}
+
+message ProviderBinding {
+  string capability_id = 1;
+  string provider_id = 2;
+  string contract_version = 3;
+  string provider_version = 4;
+  string execution_mode = 5;
+  uint64 binding_revision = 6;
+  google.protobuf.Timestamp resolved_at = 7;
+  string authorization_reference = 8;
+}
+
+message RegisterCapabilityRequest {
+  htwos.common.v1.RequestContext context = 1;
+  CapabilityContract contract = 2;
+}
+
+message RegisterProviderRequest {
+  htwos.common.v1.RequestContext context = 1;
+  ProviderDescriptor provider = 2;
+}
+
+message ResolveCapabilityRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string capability_id = 2;
+  string version_constraint = 3;
+  string execution_mode = 4;
+  htwos.common.v1.ResourceRequirement resource_hint = 5;
+  repeated string excluded_provider_ids = 6;
+}
+
+message ResolveCapabilityResponse {
+  CapabilityContract contract = 1;
+  ProviderBinding binding = 2;
+  ProviderDescriptor provider = 3;
+}
+
+message InvokeCapabilityRequest {
+  htwos.common.v1.RequestContext context = 1;
+  ProviderBinding binding = 2;
+  google.protobuf.Struct input = 3;
+  repeated htwos.common.v1.DataReference input_data = 4;
+  google.protobuf.Duration timeout_override = 5;
+  string caller_instance_id = 6;
+}
+
+message CapabilityInvocation {
+  string invocation_id = 1;
+  string capability_id = 2;
+  string provider_id = 3;
+  string task_id = 4;
+  string caller_instance_id = 5;
+  InvocationState state = 6;
+  double progress = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp started_at = 9;
+  google.protobuf.Timestamp finished_at = 10;
+  google.protobuf.Struct output = 11;
+  repeated htwos.common.v1.DataReference output_data = 12;
+  htwos.common.v1.ErrorDetail error = 13;
+}
+
+message InvokeCapabilityResponse {
+  CapabilityInvocation invocation = 1;
+}
+
+message CapabilityStreamChunk {
+  string invocation_id = 1;
+  uint64 sequence = 2;
+  bool is_final = 3;
+  google.protobuf.Struct output = 4;
+  repeated htwos.common.v1.DataReference output_data = 5;
+  InvocationState state = 6;
+  htwos.common.v1.ErrorDetail error = 7;
+  google.protobuf.Timestamp emitted_at = 8;
+}
+
+message GetInvocationRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string invocation_id = 2;
+}
+
+message GetInvocationResponse {
+  CapabilityInvocation invocation = 1;
+}
+
+message CancelInvocationRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string invocation_id = 2;
+  string reason = 3;
+}
+
+message GetProviderHealthRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string provider_id = 2;
+}
+
+message GetProviderHealthResponse {
+  ProviderDescriptor provider = 1;
+}
+
+service CapabilityService {
+  // Registry methods are management-plane operations, not per-cycle dependencies.
+  rpc RegisterCapability(RegisterCapabilityRequest) returns (htwos.common.v1.CommandResponse);
+  rpc RegisterProvider(RegisterProviderRequest) returns (htwos.common.v1.CommandResponse);
+  rpc ResolveCapability(ResolveCapabilityRequest) returns (ResolveCapabilityResponse);
+
+  // Invocation methods use an already-resolved binding whenever possible.
+  rpc InvokeCapability(InvokeCapabilityRequest) returns (InvokeCapabilityResponse);
+  rpc InvokeCapabilityStream(InvokeCapabilityRequest) returns (stream CapabilityStreamChunk);
+  rpc GetInvocation(GetInvocationRequest) returns (GetInvocationResponse);
+  rpc CancelInvocation(CancelInvocationRequest) returns (htwos.common.v1.CommandResponse);
+  rpc GetProviderHealth(GetProviderHealthRequest) returns (GetProviderHealthResponse);
+}

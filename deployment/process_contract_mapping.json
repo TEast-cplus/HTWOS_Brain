@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0.0",
+  "proto_root": "interfaces/proto/htwos",
+  "contract_headers": "interfaces/cpp/include/htwos/contract",
+  "catalog": "interfaces/proto/CONTRACT_CATALOG.md",
+  "rules": {
+    "canonical_messages": "Protobuf 生成类型（htwos::contract::v1::*）；业务 services 禁止并行维护第二套同名字段 struct",
+    "http_boundary": "V1.0 对外 HTTP JSON 为 Proto 的序列化视图；编解码须 protobuf json_util 或经审计的映射层",
+    "grpc_boundary": "进程间强类型调用优先 gRPC Service（见 logical_modules）"
+  },
+  "logical_modules": {
+    "M1": {
+      "name": "Task Runtime",
+      "proto_package": "htwos.task.v1",
+      "grpc_service": "TaskService",
+      "contract_header": "htwos/contract/v1/task.hpp"
+    },
+    "M2": {
+      "name": "Agent Runtime",
+      "proto_package": "htwos.agent.v1",
+      "grpc_service": "AgentService",
+      "contract_header": "htwos/contract/v1/agent.hpp"
+    },
+    "M3": {
+      "name": "Embodied Execution",
+      "proto_package": "htwos.embodied.v1",
+      "grpc_service": "EmbodiedExecutionService",
+      "contract_header": "htwos/contract/v1/embodied.hpp"
+    },
+    "M4": {
+      "name": "Skill Runtime",
+      "proto_package": "htwos.skill.v1",
+      "grpc_service": "SkillService",
+      "contract_header": "htwos/contract/v1/skill.hpp"
+    },
+    "M5": {
+      "name": "Capability Runtime",
+      "proto_package": "htwos.capability.v1",
+      "grpc_service": "CapabilityService",
+      "contract_header": "htwos/contract/v1/capability.hpp"
+    },
+    "M6": {
+      "name": "Model Runtime",
+      "proto_package": "htwos.model.v1",
+      "grpc_service": "ModelService",
+      "contract_header": "htwos/contract/v1/model.hpp"
+    },
+    "M7": {
+      "name": "Action & Safety Runtime",
+      "proto_package": "htwos.action.v1",
+      "grpc_service": "ActionService",
+      "contract_header": "htwos/contract/v1/action.hpp"
+    },
+    "M8": {
+      "name": "Device & HAL Runtime",
+      "proto_package": "htwos.device.v1",
+      "grpc_service": "DeviceService",
+      "contract_header": "htwos/contract/v1/device.hpp"
+    },
+    "M0": {
+      "name": "Event Bus",
+      "proto_package": "htwos.events.v1",
+      "grpc_service": "EventBusService",
+      "contract_header": "htwos/contract/v1/events.hpp"
+    }
+  },
+  "processes": [
+    {
+      "process_id": "P01",
+      "process_name": "robot-gateway",
+      "service_dir": "services/gateway_service_cpp",
+      "plugin_id": "gateway",
+      "hosts_grpc": [],
+      "primary_logical_modules": [],
+      "grpc_clients": ["M1"],
+      "http_role": "northbound_rest_adapter",
+      "notes": "代理 Task 等 REST；不拥有 Task 状态"
+    },
+    {
+      "process_id": "P02",
+      "process_name": "robot-intelligence",
+      "service_dir": "services/intelligence_service_cpp",
+      "plugin_id": "intelligence",
+      "hosts_grpc": ["M2"],
+      "primary_logical_modules": ["M2"],
+      "http_today": "/v1/intelligence/plan maps to M2 TaskGraph/Replan 语义",
+      "grpc_target": "htwos.agent.v1.AgentService"
+    },
+    {
+      "process_id": "P03",
+      "process_name": "robot-skill-runtime",
+      "service_dir": "services/skill_service/cxx",
+      "plugin_id": "skill",
+      "hosts_grpc": ["M4"],
+      "primary_logical_modules": ["M4"],
+      "grpc_clients": ["M5", "M6", "M7"]
+    },
+    {
+      "process_id": "P04",
+      "process_name": "robot-capability",
+      "service_dir": "services/capability_service_cpp",
+      "plugin_id": "capability",
+      "hosts_grpc": ["M5"],
+      "primary_logical_modules": ["M5"],
+      "grpc_clients": ["M8"]
+    },
+    {
+      "process_id": "P05",
+      "process_name": "model-runtime",
+      "service_dir": "services/model_runtime_cpp",
+      "plugin_id": "model",
+      "hosts_grpc": ["M6"],
+      "primary_logical_modules": ["M6"]
+    },
+    {
+      "process_id": "P06",
+      "process_name": "robot-communication",
+      "service_dir": "services/communication_service_cpp",
+      "plugin_id": "communication",
+      "hosts_grpc": ["M0"],
+      "primary_logical_modules": [],
+      "notes": "ROS2/DDS 适配；事件经 M0"
+    },
+    {
+      "process_id": "P07",
+      "process_name": "robot-data",
+      "service_dir": "services/data_service_cpp",
+      "plugin_id": "data",
+      "hosts_grpc": [],
+      "primary_logical_modules": [],
+      "notes": "记录 DataReference / 轨迹；消息体用 common.v1"
+    },
+    {
+      "process_id": "P08",
+      "process_name": "robot-control",
+      "service_dir": "services/control_service_cpp",
+      "plugin_id": "control",
+      "hosts_grpc": ["M7"],
+      "primary_logical_modules": ["M7"],
+      "grpc_clients": ["M8"],
+      "safety_notes": "唯一可授权 M8 ApplyActuatorOutput"
+    },
+    {
+      "process_id": "P09",
+      "process_name": "robot-platform",
+      "service_dir": "services/platform_service_cpp",
+      "plugin_id": "platform",
+      "hosts_grpc": [],
+      "primary_logical_modules": [],
+      "notes": "进程编排与健康；不承载 M1–M8 领域状态"
+    }
+  ],
+  "adjunct_services": [
+    {
+      "name": "event_bus_service_cpp",
+      "plugin_id": "event_bus",
+      "hosts_grpc": ["M0"],
+      "primary_logical_modules": ["M0"],
+      "http_today": "POST /v1/events/publish, GET /v1/events",
+      "notes": "独立 Event Bus 进程；对齐 htwos.events.v1.EventBusService HTTP 映射"
+    },
+    {
+      "name": "context_service_cpp",
+      "plugin_id": "context",
+      "hosts_grpc": [],
+      "primary_logical_modules": [],
+      "http_today": "POST /v1/context/initialize, GET/PUT /v1/context/{agent_id}",
+      "notes": "Agent 上下文独立服务；P02 通过 HTWOS_CONTEXT_SERVICE_URL 调用"
+    },
+    {
+      "name": "memory_service_cpp",
+      "plugin_id": "memory",
+      "hosts_grpc": [],
+      "primary_logical_modules": [],
+      "http_today": "GET/POST /v1/memory/retrieve",
+      "notes": "机器人长期记忆检索；P02 通过 HTWOS_MEMORY_SERVICE_URL 调用"
+    },
+    {
+      "name": "task_service_cpp",
+      "plugin_id": "task",
+      "hosts_grpc": ["M1"],
+      "primary_logical_modules": ["M1"],
+      "grpc_clients": ["M2", "M4", "M7"],
+      "notes": "Task 状态唯一权威（AR-003）"
+    },
+    {
+      "name": "provider_service/cxx",
+      "plugin_id": "provider",
+      "hosts_grpc": [],
+      "implements": "M5 ProviderDescriptor / M8 设备实现",
+      "grpc_clients": ["M8"]
+    }
+  ]
+}

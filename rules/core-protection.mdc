@@ -1,0 +1,19 @@
+---
+description: 核心/引导/第三方路径保护；未经批准不得修改
+alwaysApply: true
+---
+
+# 受保护路径
+
+默认 **禁止修改**（除非用户明确持有架构审批且对话中说明）：
+
+- `core/**`
+- `platform/bootloader/**`
+- `third_party/**`
+
+允许 **只读** 以理解架构。若任务必须改动上述路径：
+
+1. 停止自动编辑，向用户确认审批状态（`CORE-APPROVED`）。
+2. 在 PR 中注明人工审核人与风险说明。
+
+配置源：`coding-rules-protected-paths.yaml`（或套件内 `coding-rules/protected-paths.yaml`）。

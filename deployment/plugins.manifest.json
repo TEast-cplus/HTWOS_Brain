@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0.0",
+  "rules_doc": "docs/standards/PLUGGABLE_DEVELOPMENT.md",
+  "startup": {
+    "health_wait_sec": 45,
+    "health_interval_ms": 500,
+    "repo_root_env": "HTWOS_BRAIN_ROOT",
+    "rcu_profiles_doc": "deployment/rcu_profiles.json",
+    "linux_build_script": "scripts/integration/build_linux.sh",
+    "linux_rcu_build_script": "scripts/integration/build_stack.sh",
+    "contract_proto_root": "interfaces/proto",
+    "process_contract_mapping": "deployment/process_contract_mapping.json"
+  },
+  "plugins": [
+    {
+      "plugin_id": "platform",
+      "cmake_project": "services/platform_service_cpp",
+      "process_id": "P09",
+      "service_key": "robot-platform",
+      "enabled": true,
+      "optional": false,
+      "port": 8090,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_PLATFORM",
+      "executable_candidates": [
+        "services/platform_service_cpp/build/Release/platform_service_cpp.exe",
+        "services/platform_service_cpp/build/platform_service_cpp.exe",
+        "services/platform_service_cpp/build/Release/platform_service_cpp",
+        "services/platform_service_cpp/build/platform_service_cpp"
+      ],
+      "args": ["--port", "8090"],
+      "args_append_processes_dir": true,
+      "depends_on": [],
+      "env": {}
+    },
+    {
+      "plugin_id": "event_bus",
+      "cmake_project": "services/event_bus_service_cpp",
+      "process_id": "M0",
+      "service_key": "event-bus",
+      "enabled": true,
+      "optional": false,
+      "port": 8098,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_EVENT_BUS",
+      "executable_candidates": [
+        "services/event_bus_service_cpp/build/Release/event_bus_service_cpp.exe",
+        "services/event_bus_service_cpp/build/event_bus_service_cpp.exe",
+        "services/event_bus_service_cpp/build/Release/event_bus_service_cpp",
+        "services/event_bus_service_cpp/build/event_bus_service_cpp"
+      ],
+      "args": ["--port", "8098"],
+      "depends_on": ["platform"],
+      "env": { "HTWOS_LOG_LEVEL": "INFO" }
+    },
+    {
+      "plugin_id": "context",
+      "cmake_project": "services/context_service_cpp",
+      "process_id": null,
+      "service_key": "robot-context",
+      "enabled": true,
+      "optional": false,
+      "port": 8096,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_CONTEXT",
+      "executable_candidates": [
+        "services/context_service_cpp/build/Release/context_service_cpp.exe",
+        "services/context_service_cpp/build/context_service_cpp.exe",
+        "services/context_service_cpp/build/Release/context_service_cpp",
+        "services/context_service_cpp/build/context_service_cpp"
+      ],
+      "args": ["--port", "8096"],
+      "depends_on": ["platform"],
+      "env": { "HTWOS_LOG_LEVEL": "INFO" }
+    },
+    {
+      "plugin_id": "memory",
+      "cmake_project": "services/memory_service_cpp",
+      "process_id": null,
+      "service_key": "robot-memory",
+      "enabled": true,
+      "optional": false,
+      "port": 8094,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_MEMORY",
+      "executable_candidates": [
+        "services/memory_service_cpp/build/Release/memory_service_cpp.exe",
+        "services/memory_service_cpp/build/memory_service_cpp.exe",
+        "services/memory_service_cpp/build/Release/memory_service_cpp",
+        "services/memory_service_cpp/build/memory_service_cpp"
+      ],
+      "args": ["--port", "8094"],
+      "depends_on": ["platform"],
+      "env": { "HTWOS_LOG_LEVEL": "INFO" }
+    },
+    {
+      "plugin_id": "task",
+      "cmake_project": "services/task_service_cpp",
+      "process_id": null,
+      "service_key": "task_service_cpp",
+      "enabled": true,
+      "optional": false,
+      "port": 8089,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_TASK",
+      "executable_candidates": [
+        "services/task_service_cpp/build/Release/task_service_cpp.exe",
+        "services/task_service_cpp/build/task_service_cpp.exe",
+        "services/task_service_cpp/build/Release/task_service_cpp",
+        "services/task_service_cpp/build/task_service_cpp"
+      ],
+      "args": [],
+      "depends_on": ["platform", "skill", "control", "event_bus"],
+      "env": {
+        "HTWOS_TASK_EXECUTOR": "http",
+        "HTWOS_INTELLIGENCE_URL": "http://127.0.0.1:8091",
+        "HTWOS_SKILL_URL": "http://127.0.0.1:8301",
+        "HTWOS_CONTROL_URL": "http://127.0.0.1:8095",
+        "HTWOS_EVENT_BUS_URL": "http://127.0.0.1:8098",
+        "HTWOS_LOG_LEVEL": "INFO"
+      }
+    },
+    {
+      "plugin_id": "capability",
+      "cmake_project": "services/capability_service_cpp",
+      "process_id": "P04",
+      "service_key": "robot-capability",
+      "enabled": true,
+      "optional": false,
+      "port": 8077,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_CAPABILITY",
+      "executable_candidates": [
+        "services/capability_service_cpp/build/Release/capability_service_cpp.exe",
+        "services/capability_service_cpp/build/capability_service_cpp.exe",
+        "services/capability_service_cpp/build/Release/capability_service_cpp",
+        "services/capability_service_cpp/build/capability_service_cpp"
+      ],
+      "args": [],
+      "depends_on": ["platform", "provider", "event_bus"],
+      "env": {
+        "CAPABILITY_HTTP_PORT": "8077",
+        "HTWOS_PROVIDER_URL": "http://127.0.0.1:8401",
+        "HTWOS_EVENT_BUS_URL": "http://127.0.0.1:8098",
+        "HTWOS_LOG_LEVEL": "INFO"
+      }
+    },
+    {
+      "plugin_id": "model",
+      "cmake_project": "services/model_runtime_cpp",
+      "process_id": "P05",
+      "service_key": "model-runtime",
+      "enabled": true,
+      "optional": false,
+      "port": 8092,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_MODEL",
+      "executable_candidates": [
+        "services/model_runtime_cpp/build/Release/model_runtime_cpp.exe",
+        "services/model_runtime_cpp/build/model_runtime_cpp.exe",
+        "services/model_runtime_cpp/build/Release/model_runtime_cpp",
+        "services/model_runtime_cpp/build/model_runtime_cpp"
+      ],
+      "args": ["--port", "8092"],
+      "depends_on": ["platform"],
+      "env": {}
+    },
+    {
+      "plugin_id": "communication",
+      "cmake_project": "services/communication_service_cpp",
+      "process_id": "P06",
+      "service_key": "robot-communication",
+      "enabled": true,
+      "optional": true,
+      "port": 8093,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_COMMUNICATION",
+      "executable_candidates": [
+        "services/communication_service_cpp/build/Release/communication_service_cpp.exe",
+        "services/communication_service_cpp/build/communication_service_cpp.exe",
+        "services/communication_service_cpp/build/Release/communication_service_cpp",
+        "services/communication_service_cpp/build/communication_service_cpp"
+      ],
+      "args": ["--port", "8093"],
+      "depends_on": ["platform"],
+      "env": {}
+    },
+    {
+      "plugin_id": "data",
+      "cmake_project": "services/data_service_cpp",
+      "process_id": "P07",
+      "service_key": "robot-data",
+      "enabled": true,
+      "optional": true,
+      "port": 8097,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_DATA",
+      "executable_candidates": [
+        "services/data_service_cpp/build/Release/data_service_cpp.exe",
+        "services/data_service_cpp/build/data_service_cpp.exe",
+        "services/data_service_cpp/build/Release/data_service_cpp",
+        "services/data_service_cpp/build/data_service_cpp"
+      ],
+      "args": ["--port", "8097"],
+      "depends_on": ["platform"],
+      "env": {}
+    },
+    {
+      "plugin_id": "control",
+      "cmake_project": "services/control_service_cpp",
+      "process_id": "P08",
+      "service_key": "robot-control",
+      "enabled": true,
+      "optional": false,
+      "port": 8095,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_CONTROL",
+      "executable_candidates": [
+        "services/control_service_cpp/build/Release/control_service_cpp.exe",
+        "services/control_service_cpp/build/control_service_cpp.exe",
+        "services/control_service_cpp/build/Release/control_service_cpp",
+        "services/control_service_cpp/build/control_service_cpp"
+      ],
+      "args": ["--port", "8095"],
+      "depends_on": ["platform"],
+      "env": { "HTWOS_LOG_LEVEL": "INFO" }
+    },
+    {
+      "plugin_id": "provider",
+      "cmake_project": "services/provider_service/cxx",
+      "process_id": null,
+      "service_key": "provider_service",
+      "enabled": true,
+      "optional": true,
+      "port": 8401,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_PROVIDER",
+      "executable_candidates": [
+        "services/provider_service/cxx/build/Release/provider_service.exe",
+        "services/provider_service/cxx/build/provider_service.exe",
+        "services/provider_service/cxx/build/Release/provider_service",
+        "services/provider_service/cxx/build/provider_service"
+      ],
+      "args": ["--port", "8401"],
+      "depends_on": ["platform"],
+      "env": {}
+    },
+    {
+      "plugin_id": "skill",
+      "cmake_project": "services/skill_service/cxx",
+      "process_id": "P03",
+      "service_key": "robot-skill-runtime",
+      "enabled": true,
+      "optional": false,
+      "port": 8301,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_SKILL",
+      "executable_candidates": [
+        "services/skill_service/cxx/build/Release/skill_service.exe",
+        "services/skill_service/cxx/build/skill_service.exe",
+        "services/skill_service/cxx/build/Release/skill_service",
+        "services/skill_service/cxx/build/skill_service"
+      ],
+      "args": ["--port", "8301"],
+      "depends_on": ["platform", "capability", "control", "event_bus"],
+      "env": {
+        "HTWOS_CAPABILITY_URL": "http://127.0.0.1:8077",
+        "HTWOS_EVENT_BUS_URL": "http://127.0.0.1:8098",
+        "HTWOS_LOG_LEVEL": "INFO",
+        "HTWOS_SKILL_MANIFEST_DIR": "services/skill_service/data/manifests"
+      }
+    },
+    {
+      "plugin_id": "gateway",
+      "cmake_project": "services/gateway_service_cpp",
+      "process_id": "P01",
+      "service_key": "robot-gateway",
+      "enabled": true,
+      "optional": false,
+      "port": 8080,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_GATEWAY",
+      "executable_candidates": [
+        "services/gateway_service_cpp/build/Release/gateway_service_cpp.exe",
+        "services/gateway_service_cpp/build/gateway_service_cpp.exe",
+        "services/gateway_service_cpp/build/Release/gateway_service_cpp",
+        "services/gateway_service_cpp/build/gateway_service_cpp"
+      ],
+      "args": ["--port", "8080"],
+      "depends_on": ["platform", "task", "capability", "skill"],
+      "env": {
+        "TASK_SERVICE_BASE_URL": "http://127.0.0.1:8089",
+        "GATEWAY_TASK_PROXY_READ_TIMEOUT_SEC": "120",
+        "HTWOS_LOG_LEVEL": "INFO"
+      }
+    },
+    {
+      "plugin_id": "intelligence",
+      "cmake_project": "services/intelligence_service_cpp",
+      "process_id": "P02",
+      "service_key": "robot-intelligence",
+      "enabled": true,
+      "optional": true,
+      "port": 8091,
+      "health_path": "/v1/health",
+      "executable_env": "HTWOS_EXE_INTELLIGENCE",
+      "executable_candidates": [
+        "services/intelligence_service_cpp/build/Release/intelligence_service_cpp.exe",
+        "services/intelligence_service_cpp/build/intelligence_service_cpp.exe",
+        "services/intelligence_service_cpp/build/Release/intelligence_service_cpp",
+        "services/intelligence_service_cpp/build/intelligence_service_cpp"
+      ],
+      "args": ["--port", "8091"],
+      "depends_on": ["gateway", "skill", "model", "context", "memory", "event_bus"],
+      "env": {
+        "HTWOS_LOG_LEVEL": "INFO",
+        "HTWOS_MODEL_URL": "http://127.0.0.1:8092",
+        "HTWOS_SKILL_URL": "http://127.0.0.1:8301",
+        "HTWOS_CONTEXT_SERVICE_URL": "http://127.0.0.1:8096",
+        "HTWOS_MEMORY_SERVICE_URL": "http://127.0.0.1:8094",
+        "HTWOS_EVENT_BUS_URL": "http://127.0.0.1:8098"
+      }
+    }
+  ]
+}

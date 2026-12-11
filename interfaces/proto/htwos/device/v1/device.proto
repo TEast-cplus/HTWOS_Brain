@@ -1,0 +1,228 @@
+syntax = "proto3";
+
+package htwos.device.v1;
+
+option csharp_namespace = "Htwos.Device.V1";
+option java_multiple_files = true;
+option java_package = "com.htwos.device.v1";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "htwos/common/v1/common.proto";
+
+enum DeviceType {
+  DEVICE_TYPE_UNSPECIFIED = 0;
+  DEVICE_TYPE_CAMERA = 1;
+  DEVICE_TYPE_DEPTH_CAMERA = 2;
+  DEVICE_TYPE_LIDAR = 3;
+  DEVICE_TYPE_IMU = 4;
+  DEVICE_TYPE_AUDIO_INPUT = 5;
+  DEVICE_TYPE_AUDIO_OUTPUT = 6;
+  DEVICE_TYPE_FORCE_TORQUE = 7;
+  DEVICE_TYPE_MOTOR = 8;
+  DEVICE_TYPE_BASE = 9;
+  DEVICE_TYPE_ARM = 10;
+  DEVICE_TYPE_GRIPPER = 11;
+  DEVICE_TYPE_POWER = 12;
+  DEVICE_TYPE_MCU = 13;
+  DEVICE_TYPE_GPIO = 14;
+  DEVICE_TYPE_CAN_INTERFACE = 15;
+  DEVICE_TYPE_OTHER = 16;
+}
+
+enum DeviceState {
+  DEVICE_STATE_UNSPECIFIED = 0;
+  DEVICE_STATE_DISCOVERED = 1;
+  DEVICE_STATE_INITIALIZING = 2;
+  DEVICE_STATE_READY = 3;
+  DEVICE_STATE_DEGRADED = 4;
+  DEVICE_STATE_OFFLINE = 5;
+  DEVICE_STATE_RECOVERING = 6;
+  DEVICE_STATE_FAULTED = 7;
+  DEVICE_STATE_STOPPED = 8;
+}
+
+message DeviceInfo {
+  string device_id = 1;
+  string name = 2;
+  DeviceType type = 3;
+  string vendor = 4;
+  string model = 5;
+  string serial_number = 6;
+  string firmware_version = 7;
+  string driver_id = 8;
+  string bus_type = 9;
+  map<string, string> capabilities = 10;
+  google.protobuf.Struct calibration = 11;
+}
+
+message DeviceStatus {
+  string device_id = 1;
+  DeviceState state = 2;
+  google.protobuf.Timestamp observed_at = 3;
+  htwos.common.v1.HealthStatus health = 4;
+  double temperature_c = 5;
+  double current_a = 6;
+  double voltage_v = 7;
+  map<string, double> metrics = 8;
+  htwos.common.v1.ErrorDetail last_error = 9;
+}
+
+message ListDevicesRequest {
+  htwos.common.v1.RequestContext context = 1;
+  htwos.common.v1.PageRequest page = 2;
+  DeviceType type = 3;
+  DeviceState state = 4;
+}
+
+message ListDevicesResponse {
+  repeated DeviceInfo devices = 1;
+  htwos.common.v1.PageResponse page = 2;
+}
+
+message GetDeviceRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string device_id = 2;
+}
+
+message GetDeviceResponse {
+  DeviceInfo device = 1;
+  DeviceStatus status = 2;
+}
+
+message SensorStreamConfig {
+  string sensor_id = 1;
+  string topic_name = 2;
+  double target_rate_hz = 3;
+  string encoding = 4;
+  string frame_id = 5;
+  htwos.common.v1.QosProfile qos = 6;
+  bool use_shared_memory = 7;
+}
+
+message StartSensorStreamRequest {
+  htwos.common.v1.RequestContext context = 1;
+  SensorStreamConfig config = 2;
+}
+
+message SensorStreamResponse {
+  string stream_id = 1;
+  string topic_name = 2;
+  bool active = 3;
+}
+
+message StopSensorStreamRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string stream_id = 2;
+}
+
+message ReadSensorSnapshotRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string sensor_id = 2;
+}
+
+message ReadSensorSnapshotResponse {
+  htwos.common.v1.Header header = 1;
+  htwos.common.v1.DataReference payload = 2;
+  google.protobuf.Struct metadata = 3;
+}
+
+// Hardware-level outputs are accepted only from the authenticated M7 Action Runtime.
+// They are NOT a public business API and do not replace MCU interlocks or safety firmware.
+message MotorChannelCommand {
+  string motor_id = 1;
+  double target_position = 2;
+  double target_velocity = 3;
+  double target_effort = 4;
+  string control_mode = 5;
+}
+
+message BaseMotorOutput {
+  repeated MotorChannelCommand wheel_commands = 1;
+}
+
+message DigitalOutputCommand {
+  string pin_id = 1;
+  bool value = 2;
+}
+
+message CanFrameCommand {
+  uint32 can_id = 1;
+  bytes payload = 2;
+  bool extended_id = 3;
+}
+
+message HardwareOutput {
+  oneof output {
+    BaseMotorOutput base = 1;
+    MotorChannelCommand motor = 2;
+    DigitalOutputCommand digital = 3;
+    CanFrameCommand can_frame = 4;
+  }
+}
+
+message ApplyActuatorOutputRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string action_session_id = 2;
+  string execution_permit_token = 3;
+  uint64 command_sequence = 4;
+  google.protobuf.Timestamp valid_until = 5;
+  HardwareOutput output = 6;
+}
+
+message ActuatorOutputResponse {
+  bool accepted = 1;
+  uint64 applied_sequence = 2;
+  google.protobuf.Timestamp accepted_at = 3;
+  htwos.common.v1.ErrorDetail error = 4;
+}
+
+// Read-only telemetry mirrored from the independent MCU/Safety Controller.
+// This message is not a remote emergency-stop reset or motion-enable command.
+message SafetyTelemetry {
+  string controller_id = 1;
+  bool emergency_stop_active = 2;
+  bool watchdog_healthy = 3;
+  bool motor_enable_feedback = 4;
+  bool protective_interlock_active = 5;
+  repeated string active_limit_ids = 6;
+  string fault_code = 7;
+  google.protobuf.Timestamp observed_at = 8;
+  map<string, double> measurements = 9;
+}
+
+message GetSafetyTelemetryRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string controller_id = 2;
+}
+
+message GetSafetyTelemetryResponse {
+  SafetyTelemetry telemetry = 1;
+}
+
+message DeviceEvent {
+  string event_id = 1;
+  string device_id = 2;
+  uint64 sequence = 3;
+  string event_type = 4;
+  DeviceState state = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  htwos.common.v1.ErrorDetail error = 7;
+}
+
+message WatchDeviceEventsRequest {
+  htwos.common.v1.RequestContext context = 1;
+  string device_id = 2;
+  uint64 after_sequence = 3;
+}
+
+service DeviceService {
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);
+  rpc StartSensorStream(StartSensorStreamRequest) returns (SensorStreamResponse);
+  rpc StopSensorStream(StopSensorStreamRequest) returns (htwos.common.v1.CommandResponse);
+  rpc ReadSensorSnapshot(ReadSensorSnapshotRequest) returns (ReadSensorSnapshotResponse);
+  rpc ApplyActuatorOutput(ApplyActuatorOutputRequest) returns (ActuatorOutputResponse);
+  rpc GetSafetyTelemetry(GetSafetyTelemetryRequest) returns (GetSafetyTelemetryResponse);
+  rpc WatchDeviceEvents(WatchDeviceEventsRequest) returns (stream DeviceEvent);
+}

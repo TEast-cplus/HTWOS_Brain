@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "doc": "docs/development/BUILD_ARM_RCU.md",
+  "default_rcu": "rk3588",
+  "valid_rcu": ["rk3588", "rdks100", "rdks600"],
+  "profiles": {
+    "rk3588": {
+      "display_name": "Rockchip RK3588 (RCU 板载 aarch64)",
+      "arch": "aarch64",
+      "os": "linux",
+      "build_dir": "build-rk3588",
+      "native_toolchain": "cmake/toolchains/rcu-rk3588.cmake",
+      "cross_toolchain": "cmake/toolchains/linux-aarch64-gnu-cross.cmake",
+      "cxx_flags": "-march=armv8.2-a",
+      "notes": "可在 RK3588 RCU 本机原生编译，或 x86_64 主机交叉编译（--cross）"
+    },
+    "rdks100": {
+      "display_name": "D-Robotics RDK S100",
+      "arch": "aarch64",
+      "os": "linux",
+      "build_dir": "build-rdks100",
+      "native_toolchain": "cmake/toolchains/rcu-rdks100.cmake",
+      "cross_toolchain": "cmake/toolchains/linux-aarch64-gnu-cross.cmake",
+      "cxx_flags": "-march=armv8.2-a",
+      "notes": "建议在 S100 官方镜像 / SDK 环境中本机构建；交叉编译需配套 sysroot"
+    },
+    "rdks600": {
+      "display_name": "D-Robotics RDK S600",
+      "arch": "aarch64",
+      "os": "linux",
+      "build_dir": "build-rdks600",
+      "native_toolchain": "cmake/toolchains/rcu-rdks600.cmake",
+      "cross_toolchain": "cmake/toolchains/linux-aarch64-gnu-cross.cmake",
+      "cxx_flags": "-march=armv8.2-a",
+      "notes": "高算力 RCU；本机或交叉编译，运行前请确认 NPU 驱动与模型运行时由平台侧提供"
+    }
+  }
+}
